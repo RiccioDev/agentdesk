@@ -133,9 +133,19 @@ def verificar_prontidao(config_path: str | Path) -> list[Check]:
         elif config.channel.type == "legacy_command":
             comando = config.channel.options.get("command") or []
             alvo = comando[0] if isinstance(comando, list) and comando else ""
+            script = ""
+            if isinstance(comando, list) and len(comando) > 1:
+                candidato = str(comando[1])
+                if candidato.lower().endswith(".py"):
+                    script = candidato
+            em_falta = []
             if alvo and not (shutil.which(alvo) or Path(alvo).exists()):
+                em_falta.append(f"programa {alvo!r}")
+            if script and not Path(script).exists():
+                em_falta.append(f"script {Path(script).name!r}")
+            if em_falta:
                 checks.append(
-                    Check("falta", "canal", f"{detalhe}: comando nao encontrado ({alvo})")
+                    Check("falta", "canal", f"{detalhe}: nao encontrado ({', '.join(em_falta)})")
                 )
             else:
                 checks.append(Check("ok", "canal", detalhe))
