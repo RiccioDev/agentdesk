@@ -186,6 +186,71 @@ Quatro rotas:
 A API não tem lógica de negócio: traduz HTTP para chamadas ao motor. É isso que
 permite ter amanhã uma interface web sem reescrever nada.
 
+## 10. O manual da empresa (`playbook`)
+
+O que diferencia este produto de um gerador de mensagens genérico. Cada tenant
+traz o seu manual, em YAML:
+
+```yaml
+playbook:
+  company: "Clinica Sorriso, odontologia, foco em prevencao"
+  products: ["limpeza", "clareamento", "implante"]
+  dos: ["tratar por voce", "oferecer horario, nao preco"]
+  donts: ["falar de valores na mensagem", "dar conselho medico por WhatsApp"]
+  faq: ["P: aceita convenio? R: sim, com lista propria"]
+  milestones:
+    retorno_semestral:
+      guide: "lembrar a revisao, oferecer dia e horario"
+      examples:
+        - "Oi, Ana! Ja faz seis meses desde a ultima limpeza.\nQuer que eu veja um horario esta semana?"
+```
+
+Três coisas acontecem com isto:
+
+1. **Entra no prompt** (`llm/base.py` → `_blocos_da_empresa`): empresa, produtos,
+   o que fazer e não fazer, FAQ e a orientação do marco certo.
+2. **Os exemplos funcionam como few-shot**: são mensagens que a própria empresa
+   aprovou, no tom dela. Um modelo pequeno imita exemplos muito melhor do que
+   segue adjectivos ("seja simpático").
+3. **Serve de regra**: o `forbidden_terms` da voz e o linter continuam a mandar,
+   mesmo que o exemplo seja bom.
+
+**Porque não fine-tuning:** ajustar pesos exige dados, dinheiro e um ciclo de
+semanas; e para mudar o tom de um cliente era preciso treinar outro modelo. Com
+playbook, mudar a empresa é editar um ficheiro. Fine-tuning só se justifica com
+volume e um tom muito específico — e mesmo aí o playbook continua a ser a camada
+que explica o que o modelo faz.
+
+## 11. Autonomia (`autonomy`)
+
+A mesma máquina, dois modos. O cliente escolhe:
+
+```yaml
+autonomy:
+  mode: auto          # ou approval
+  max_messages_per_day: 25
+  review_rate: 0.1    # 10% dos envios vão para revisão, como amostragem
+  escalate_keywords: ["reclamacao", "reembolso", "advogado"]
+```
+
+| | `approval` | `auto` |
+|---|---|---|
+| Quem liberta | uma pessoa | o motor |
+| Rascunho nasce | `pending` | `approved` (se passou no linter) |
+| Falha de linter | vai para revisão | **nunca sai** |
+| Limite diário | opcional | aplicado |
+| Reclamação do cliente | humano decide | pausa aquele cliente até um humano resolver |
+| `run()` | planeia e escreve | planeia, escreve e envia |
+
+Os travões do modo automático não são opcionais: **um rascunho com violação de
+voz nunca é aprovado automaticamente**, o limite diário é sempre verificado e uma
+palavra de escalada (`reclamacao`, `reembolso`, `advogado`) grava um evento que
+bloqueia aquele cliente. Autonomia sem travões não é autonomia, é um incidente à
+espera de data.
+
+O modo escolhe-se por configuração, nunca por código: o mesmo binário serve o
+cliente que quer aprovar tudo e o que quer o agente solto.
+
 ## Por onde ler o código
 
 Se estiveres a avaliar o projecto em cinco minutos, esta é a ordem:

@@ -59,8 +59,43 @@ Cinco decisões de arquitectura que valem por todo o projecto:
    deferred_until)`. Não envia, não escreve, não tem efeitos.
 4. **Idempotência por chave de marco.** `contact:kind:due_date` é a chave. O mesmo
    marco nunca sai duas vezes, mesmo que o plano corra de hora a hora.
-5. **Aprovação humana por omissão.** `require_approval: true` no YAML. O modelo
-   escreve, o linter controla a voz, a pessoa liberta.
+5. **Tudo o que é da empresa vive na configuração.** A régua, o tom, o manual e o
+   nível de autonomia são YAML. O código é o mesmo para um cliente que aprova cada
+   mensagem e para um que quer o agente solto.
+
+## Duas coisas que ninguém espera num agente de mensagens
+
+**O manual da empresa (`playbook`).** Não se treina o bot ajustando pesos de um
+modelo: entrega-se-lhe o contexto certo — o que a empresa vende, o que quer dizer em
+cada marco, o que nunca deve dizer e **exemplos de mensagens que ela já aprovou**. O
+modelo imita exemplos reais muito melhor do que segue adjectivos. Mudar o tom do
+cliente é editar um ficheiro, não treinar outro modelo.
+
+**Autonomia é opção do cliente (`autonomy.mode`).**
+
+```yaml
+autonomy:
+  mode: auto            # ou approval
+  max_messages_per_day: 25
+  review_rate: 0.1      # 10% vai para revisão, como amostragem
+```
+
+`approval` põe cada mensagem na fila de um humano. `auto` deixa o agente trabalhar
+sozinho, com travões que **não** se desligam: mensagem que falha no linter nunca sai,
+há limite diário, e uma reclamação do cliente (palavra de escalada) pausa aquele
+cliente até um humano resolver. O mesmo binário serve os dois casos.
+
+## Dois clientes, um código
+
+O repositório traz dois tenants completos, de sectores diferentes, sem uma linha de
+código a mudar entre eles:
+
+| | `colchoes-exemplo.yaml` | `clinica-exemplo.yaml` |
+|---|---|---|
+| Régua | 90 dias, aniversário, 1/2/3/5 anos, giro de verão | pós-consulta 7 dias, revisão semestral e anual |
+| Tom | duas bolhas, sem travessão, pergunta no fim | até três bolhas, sem falar de preço |
+| Autonomia | `approval` | `auto` (25/dia, 10% amostrado) |
+| Canal | legado (plataforma sem API) | WhatsApp Cloud API |
 
 ## Instalação
 
@@ -77,13 +112,24 @@ python -m agentdesk demo
 
 Corre o pipeline inteiro em memória: plano → rascunhos → lint → aprovação → envio,
 e no fim mostra as travas a funcionar (reenvio bloqueado, opt-out respeitado,
-cadência a segurar a segunda mensagem do mesmo dia).
+cadência a segurar a segunda mensagem do mesmo dia) e o **modo autónomo** a enviar
+sem aprovação, travado pelo limite diário.
+
+Para um tenant real, há dois comandos:
+
+```bash
+python -m agentdesk plan --config tenants/cliente.yaml          # só mostra o plano
+python -m agentdesk run  --config tenants/cliente.yaml --limite 10  # uma volta completa
+```
+
+`run` em `approval` para nos rascunhos; em `auto` planeia, escreve e envia.
 
 ## Um cliente novo em cinco minutos
 
 1. Copiar `examples/tenant.example.yaml` para `tenants/<cliente>.yaml`.
-2. Preencher `business` (fuso, horário, cadência), `voice` (o tom da empresa) e
-   `cadence.rules` (os marcos que interessam ao negócio).
+2. Preencher `business` (fuso, horário, cadência), `voice` (o tom), `cadence.rules`
+   (os marcos que interessam ao negócio), `playbook` (o manual da empresa, com
+   exemplos reais) e `autonomy` (aprovar ou automático).
 3. Exportar os segredos no ambiente — nunca no ficheiro:
 
 ```bash
@@ -138,12 +184,15 @@ docs/           arquitectura, decisões e limites
 
 ## Limites conhecidos (v1)
 
-- Sem interface web: a aprovação é API/CLI. UI é o próximo passo.
+- Sem interface web: a aprovação é API/CLI. Só faz falta a quem escolhe `approval`;
+  um cliente em modo `auto` não precisa dela.
 - Sem multi-tenant num só processo: um processo por cliente (simples e isolado).
-- O adaptador Odoo cobre `res.partner` + `sale.order` por mapeamento; instalações com
-  modelos próprios precisam de mapeamento novo no YAML.
 - Sem templates aprovados pela Meta: a v1 envia texto livre dentro da janela de 24h.
   Fora dela, é preciso submeter templates na Cloud API.
+- O adaptador Odoo cobre `res.partner` + `sale.order` por mapeamento; instalações com
+  modelos próprios precisam de mapeamento novo no YAML.
 - O canal legado (`legacy_command`) existe para clientes antigos sem API de envio.
+- O playbook não substitui avaliação humana no onboarding: exemplos maus produzem
+  imitações más.
 
 Licença MIT.

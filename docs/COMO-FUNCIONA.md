@@ -51,25 +51,36 @@ está fora da janela e volta a segunda.)
 ## Etapa 4 — Escrever com a voz da empresa
 
 **O que acontece.** O LLM recebe contexto (nome, loja, produto, marco, regras de voz)
-e devolve bolhas. O linter verifica-as. Violação → nova tentativa com o motivo.
-Segunda falha → rascunho marcado para revisão.
+**e o playbook do tenant** — empresa, produtos, o que fazer e não fazer, FAQ,
+orientação do marco e exemplos de mensagens reais. Devolve bolhas. O linter
+verifica-as. Violação → nova tentativa com o motivo. Segunda falha → rascunho
+marcado para revisão.
 
-**Onde.** `llm/openai_compat.py`, `llm/base.py` (prompt), `style.py` (linter),
-`engine.py` → `draft`.
+**Onde.** `llm/openai_compat.py`, `llm/base.py` (`_blocos_da_empresa`, o prompt),
+`style.py` (linter), `engine.py` → `draft`.
 
 **Saber responder.** Porque é que a regra "sem travessão" está no código e não no
 prompt? (Porque o prompt é uma sugestão e o linter é uma verificação. Só a segunda é
 que se pode mostrar a um cliente.)
 
-## Etapa 5 — Um humano liberta
+**E porque é que "treinar o bot" aqui é escrever YAML?** (Porque o que muda o
+resultado é o contexto e os exemplos da empresa, não os pesos do modelo. Fine-tuning
+obrigaria a um modelo por cliente e a semanas de espera para mudar o tom.)
 
-**O que acontece.** O rascunho nasce `pending`. Aprovar é uma acção explícita. Rejeitar
-guarda o motivo.
+## Etapa 5 — Um humano liberta, ou não
 
-**Onde.** `engine.approve`, `engine.reject`, `api/app.py`.
+**O que acontece.** Depende de `autonomy.mode`:
 
-**Saber responder.** O que impede o sistema de enviar sozinho? (`require_approval` e a
-máquina de estados: `send` recusa tudo o que não esteja `approved`.)
+- `approval`: o rascunho nasce `pending`, alguém aprova ou rejeita com motivo.
+- `auto`: o rascunho nasce `approved` **se passou no linter** e é enviado na mesma
+  volta. Falha de linter fica `pending` de qualquer forma.
+
+**Onde.** `config.py` (`Autonomy`), `engine.approve`, `engine.draft` (aprovação
+automática), `engine.run`.
+
+**Saber responder.** O que impede o modo automático de fazer disparates? (Três
+travões que não se configuram: linter, limite diário e palavra de escalada. O
+cliente escolhe a autonomia, não os travões.)
 
 ## Etapa 6 — Enviar sem duplicar
 
