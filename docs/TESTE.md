@@ -3,6 +3,18 @@
 Três níveis, do mais barato ao mais caro. O nível 1 não precisa de credencial
 nenhuma e demora cinco minutos.
 
+## Modo mais simples (Windows): duplo clique
+
+Na raiz do projecto:
+
+| Ficheiro | O que faz |
+|---|---|
+| **`testar.cmd`** | cria um cliente de ensaio e corre validação, prontidão, plano e rascunhos. Não envia nada. Pára no fim para leres. |
+| **`abrir-editor.cmd`** | sobe o servidor e abre o editor do cliente no browser, com o token `teste123`. |
+
+Não é preciso abrir terminal nem saber comandos. O resto deste documento é o
+equivalente em linha de comando, para Linux/macOS ou para quem preferir.
+
 ## Nível 1 — Ensaio offline (sem credenciais, sem enviar nada)
 
 ```bash

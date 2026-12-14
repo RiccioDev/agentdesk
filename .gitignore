@@ -34,3 +34,9 @@ desktop.ini
 *.csv
 rascunhos/
 exports/
+
+# Configuracoes de clientes reais: ficam na maquina, nunca no repositorio publico
+tenants/
+
+# Cliente de ensaio criado por "agentdesk sandbox"
+sandbox/

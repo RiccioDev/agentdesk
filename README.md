@@ -187,6 +187,10 @@ Processo completo, com questionário para o cliente:
 
 ## Testar
 
+No Windows, duplo clique em **`testar.cmd`** (ensaio completo, sem enviar nada) e em
+**`abrir-editor.cmd`** (abre o editor do cliente no browser). Guia completo, com os
+três níveis de teste: [`docs/TESTE.md`](docs/TESTE.md).
+
 ```bash
 python -m pytest
 ```
