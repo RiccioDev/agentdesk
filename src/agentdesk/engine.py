@@ -103,12 +103,17 @@ class Engine:
         return local_time(self.now(), self.config.business.timezone).date()
 
     # -- 1. plano ----------------------------------------------------------
-    def plan(self, today: date | None = None, limit: int | None = None) -> list[PlanItem]:
+    def plan(
+        self,
+        today: date | None = None,
+        limit: int | None = None,
+        contact_limit: int | None = None,
+    ) -> list[PlanItem]:
         dia = today or self.today()
         agora = self.now()
         plano: list[PlanItem] = []
 
-        for contact in self.crm.list_contacts():
+        for contact in self.crm.list_contacts(limit=contact_limit):
             if limit is not None and len(plano) >= limit:
                 break
             try:
@@ -334,14 +339,19 @@ class Engine:
         return SendResult(ok=True, provider_id=ids[-1] if ids else None)
 
     # -- 5. uma volta completa ---------------------------------------------
-    def run(self, today: date | None = None, limit: int | None = None) -> list[RunResult]:
+    def run(
+        self,
+        today: date | None = None,
+        limit: int | None = None,
+        contact_limit: int | None = None,
+    ) -> list[RunResult]:
         """Planear, escrever e (em modo auto) enviar. O que um cron chama.
 
         Em `approval`, para nos rascunhos: nada sai daqui sem alguem aprovar.
         Em `auto`, envia o que passou no linter e respeita o limite diario.
         """
         resultados: list[RunResult] = []
-        for item in self.plan(today):
+        for item in self.plan(today, limit=limit, contact_limit=contact_limit):
             if limit is not None and len(resultados) >= limit:
                 break
             if not item.decision.allowed:

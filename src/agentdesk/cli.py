@@ -204,7 +204,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     config = load_tenant(args.config)
     engine = build_engine(config)
-    resultados = engine.run(limit=args.limite)
+    resultados = engine.run(limit=args.limite, contact_limit=args.limite_clientes)
 
     print(f"tenant: {config.tenant_id} | autonomia: {config.autonomy.mode}")
     if not resultados:
@@ -328,7 +328,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
     config = load_tenant(args.config)
     engine = build_engine(config)
-    plano = engine.plan()
+    plano = engine.plan(contact_limit=args.limite_clientes)
     print(f"tenant: {config.tenant_id} ({config.tenant_name})")
     print(f"data de referencia: {engine.today()}")
     if not plano:
@@ -381,6 +381,10 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .envfile import load_dotenv
+
+    load_dotenv()  # .env ao lado do cwd; o ambiente real tem prioridade
+
     parser = argparse.ArgumentParser(prog="agentdesk", description=__doc__)
     sub = parser.add_subparsers(dest="comando", required=True)
 
@@ -389,6 +393,12 @@ def main(argv: list[str] | None = None) -> int:
 
     plan = sub.add_parser("plan", help="mostra o plano de hoje para um tenant")
     plan.add_argument("--config", required=True)
+    plan.add_argument(
+        "--limite-clientes",
+        type=int,
+        default=None,
+        help="ler no maximo N clientes do CRM (util em bases grandes)",
+    )
     plan.set_defaults(func=cmd_plan)
 
     validate = sub.add_parser("validate", help="verifica o YAML do tenant e resume o que leu")
@@ -416,6 +426,12 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd = sub.add_parser("run", help="uma volta completa: planear, escrever e enviar")
     run_cmd.add_argument("--config", required=True)
     run_cmd.add_argument("--limite", type=int, default=None, help="maximo de clientes nesta volta")
+    run_cmd.add_argument(
+        "--limite-clientes",
+        type=int,
+        default=None,
+        help="ler no maximo N clientes do CRM (util em bases grandes)",
+    )
     run_cmd.set_defaults(func=cmd_run)
 
     lint_cmd = sub.add_parser("lint", help="verifica a voz de um texto (bolhas separadas por ---)")

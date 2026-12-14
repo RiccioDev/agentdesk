@@ -96,13 +96,14 @@ def verificar_prontidao(config_path: str | Path) -> list[Check]:
     crm_ok = True
     try:
         crm = build_crm(config)
-        contactos = crm.list_contacts()
+        contactos = crm.list_contacts(limit=25)
         com_compra = sum(1 for c in contactos if c.phone or c.name)
+        amostra = "amostra de 25, " if len(contactos) == 25 else ""
         checks.append(
             Check(
                 "ok",
                 "crm",
-                f"{config.crm.type}: {len(contactos)} contactos ligados "
+                f"{config.crm.type}: {amostra}{len(contactos)} contactos ligados "
                 f"({com_compra} legiveis)",
             )
         )
@@ -188,7 +189,7 @@ def verificar_prontidao(config_path: str | Path) -> list[Check]:
             llm=build_llm(config),
             store=SqliteStore(Path("data") / f"{config.tenant_id}.sqlite"),
         )
-        amostra = motor.plan(limit=10)
+        amostra = motor.plan(limit=10, contact_limit=50)
         liberados = sum(1 for i in amostra if i.decision.allowed)
         motivos: dict[str, int] = {}
         for item in amostra:

@@ -64,8 +64,9 @@ class JsonCRM:
         self.notas_path = self.path.with_name(f"{self.path.stem}.notas.md")
 
     # -- leitura -----------------------------------------------------------
-    def list_contacts(self) -> list[Contact]:
-        return list(self._contactos.values())
+    def list_contacts(self, limit: int | None = None) -> list[Contact]:
+        contactos = list(self._contactos.values())
+        return contactos[:limit] if limit else contactos
 
     def get_contact(self, contact_id: str) -> Contact:
         if contact_id not in self._contactos:

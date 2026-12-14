@@ -23,8 +23,9 @@ class InMemoryCRM:
         self.logged: list[tuple[str, str, datetime]] = []
 
     # -- leitura -----------------------------------------------------------
-    def list_contacts(self) -> list[Contact]:
-        return list(self._contacts.values())
+    def list_contacts(self, limit: int | None = None) -> list[Contact]:
+        contactos = list(self._contacts.values())
+        return contactos[:limit] if limit else contactos
 
     def get_contact(self, contact_id: str) -> Contact:
         return self._contacts[contact_id]

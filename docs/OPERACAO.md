@@ -82,7 +82,41 @@ a chave do marco está no ficheiro.
 | plano vazio para todos | `grace_days` demasiado curto | datas dos marcos no CRM |
 | CRM sem nota | `add_note` a falhar (permissões) | log do processo |
 
-## 8. Segredos
+## 9. Mapear um CRM Odoo desconhecido
+
+Cada instalação nomeia as coisas à sua maneira. Antes de escrever o YAML, fazer três
+leituras (todas sem escrever nada):
+
+1. **O servidor responde?**
+
+```bash
+curl -s -X POST https://<crm>/jsonrpc -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"call","params":{"service":"common","method":"version","args":[]}}'
+```
+
+2. **Que modelos existem e quantos registos?** Com a sessão autenticada:
+   `search_count` em `res.partner`, `crm.lead`, `sale.order`, `mail.activity`.
+   Se `sale.order` não existir, a venda está noutro modelo.
+
+3. **Que campos tem o modelo certo?** `search_read` com `limit: 1` e sem `fields`
+   devolve todos os campos do registo — é a forma mais rápida de descobrir se há
+   aniversário, telefone, produto e data de venda.
+
+Dois formatos aparecem na prática:
+
+| Formato | Contactos | Compras | Ligação |
+|---|---|---|---|
+| Clássico | `res.partner` | `sale.order` | `partner_id` |
+| Cartão-é-cliente | `crm.lead` | `crm.lead` | o próprio `id` |
+
+No segundo (caso comum), o cartão tem nome, telefone, produto e `sale_date`, e
+não há parceiro ligado: o YAML fica `contact_model: crm.lead`, `purchase_model:
+crm.lead` e `mapping.partner: id`.
+
+Antes de ligar um cliente com base grande, correr `agentdesk plan --limite-clientes
+50` — evita ler 90 mil registos para testar.
+
+## 10. Segredos
 
 - Só no ambiente ou no `.env` da máquina, com permissões restritas.
 - Nunca no YAML do tenant, nunca no repositório, nunca no chat.

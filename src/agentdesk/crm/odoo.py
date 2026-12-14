@@ -23,9 +23,14 @@ MAPA_PADRAO: dict[str, str | None] = {
     "sold_on": "date_order",
     "product": None,
     "store": None,
+    "amount": None,
     "partner": "partner_id",
     "opt_out": None,
 }
+
+# Campos que pertencem a cada modelo: pedir "sale_date" a res.partner da erro no Odoo.
+_CAMPOS_CONTACTO = ("id", "name", "phone", "birthday", "opt_out")
+_CAMPOS_COMPRA = ("id", "sold_on", "product", "store", "amount", "partner")
 
 
 def _as_date(value: Any) -> date | None:
@@ -126,9 +131,14 @@ class OdooCRM:
             raise
 
     # -- mapeamento --------------------------------------------------------
-    def _campos_disponiveis(self) -> list[str]:
-        campos = {v for v in self.mapping.values() if v}
-        return sorted(campos)
+    def _campos(self, quais: tuple[str, ...]) -> list[str]:
+        return sorted({self.mapping[k] for k in quais if self.mapping.get(k)})
+
+    def _campos_contacto(self) -> list[str]:
+        return self._campos(_CAMPOS_CONTACTO)
+
+    def _campos_compra(self) -> list[str]:
+        return self._campos(_CAMPOS_COMPRA)
 
     def _to_contact(self, row: dict[str, Any]) -> Contact:
         bruto_aniversario = row.get(self.mapping["birthday"] or "")
@@ -151,12 +161,15 @@ class OdooCRM:
         )
 
     # -- API do CRM --------------------------------------------------------
-    def list_contacts(self) -> list[Contact]:
+    def list_contacts(self, limit: int | None = None) -> list[Contact]:
+        kwargs: dict[str, Any] = {"fields": self._campos_contacto()}
+        if limit:
+            kwargs["limit"] = limit
         rows = self.execute_kw(
             self.contact_model,
             "search_read",
             [self.contact_domain],
-            {"fields": self._campos_disponiveis()},
+            kwargs,
         )
         return [self._to_contact(r) for r in rows]
 
@@ -165,7 +178,7 @@ class OdooCRM:
             self.contact_model,
             "read",
             [[int(contact_id)]],
-            {"fields": self._campos_disponiveis()},
+            {"fields": self._campos_contacto()},
         )
         if not rows:
             raise CRMError(f"contacto {contact_id} nao existe no Odoo")
@@ -178,7 +191,7 @@ class OdooCRM:
             self.contact_model,
             "search_read",
             [domain],
-            {"fields": self._campos_disponiveis(), "limit": 1},
+            {"fields": self._campos_contacto(), "limit": 1},
         )
         return self._to_contact(rows[0]) if rows else None
 
@@ -189,7 +202,7 @@ class OdooCRM:
             self.purchase_model,
             "search_read",
             [domain],
-            {"fields": self._campos_disponiveis()},
+            {"fields": self._campos_compra()},
         )
         return [self._to_purchase(r, contact_id) for r in rows]
 
