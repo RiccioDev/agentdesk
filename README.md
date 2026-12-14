@@ -17,6 +17,18 @@ Um cliente novo entra com um ficheiro YAML, não com código novo.
 *O editor que o cliente usa: lista fechada de campos, validada pelo mesmo código do
 programador, com pré-visualização do efeito antes de gravar.*
 
+## Experimentar em um minuto
+
+Sem chaves, sem rede, sem enviar nada:
+
+```bash
+uv venv && uv pip install -e ".[api,dev]"
+python -m agentdesk demo
+```
+
+No Windows, duplo clique em `testar.cmd` (ensaio completo com 6 clientes falsos) e em
+`abrir-editor.cmd` (abre o editor no browser).
+
 ## O problema
 
 Pós-venda em empresas pequenas vive numa folha de cálculo e na memória de quem atende:
