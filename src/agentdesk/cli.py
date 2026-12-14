@@ -220,6 +220,34 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_validate(args: argparse.Namespace) -> int:
+    """Diz se o YAML esta correcto, sem precisar de CRM, canal ou rede."""
+    config = load_config(args.config)
+    b = config.business
+    print(f"configuracao valida: {args.config}")
+    print(f"  tenant      : {config.tenant_id} ({config.tenant_name})")
+    print(
+        f"  horario     : {b.timezone} | {b.quiet_hours[0]}h as {b.quiet_hours[1]}h"
+        f" | cadencia minima de {b.min_business_days_between} dias uteis"
+    )
+    print(
+        f"  autonomia   : {config.autonomy.mode}"
+        f" | limite diario {config.autonomy.max_messages_per_day}"
+    )
+    print(
+        f"  voz         : maximo {config.voice.max_bubbles} bolhas,"
+        f" {len(config.voice.forbidden_chars)} caracteres proibidos"
+    )
+    print(f"  marcos      : {len(config.rules)} -> " + ", ".join(r.kind for r in config.rules))
+    pb = config.playbook
+    exemplos = sum(len(g.examples) for g in pb.milestones.values())
+    print(
+        f"  playbook    : {len(pb.products)} produtos,"
+        f" {len(pb.milestones)} marcos com guia, {exemplos} exemplos"
+    )
+    return 0
+
+
 def cmd_plan(args: argparse.Namespace) -> int:
     from .factory import build_engine
 
@@ -284,6 +312,10 @@ def main(argv: list[str] | None = None) -> int:
     plan = sub.add_parser("plan", help="mostra o plano de hoje para um tenant")
     plan.add_argument("--config", required=True)
     plan.set_defaults(func=cmd_plan)
+
+    validate = sub.add_parser("validate", help="verifica o YAML do tenant e resume o que leu")
+    validate.add_argument("--config", required=True)
+    validate.set_defaults(func=cmd_validate)
 
     run_cmd = sub.add_parser("run", help="uma volta completa: planear, escrever e enviar")
     run_cmd.add_argument("--config", required=True)

@@ -129,7 +129,8 @@ python -m agentdesk run  --config tenants/cliente.yaml --limite 10  # uma volta 
 1. Copiar `examples/tenant.example.yaml` para `tenants/<cliente>.yaml`.
 2. Preencher `business` (fuso, horário, cadência), `voice` (o tom), `cadence.rules`
    (os marcos que interessam ao negócio), `playbook` (o manual da empresa, com
-   exemplos reais) e `autonomy` (aprovar ou automático).
+   exemplos reais) e `autonomy` (aprovar ou automático). Referência de todas as
+   chaves, com tipos e valores por omissão: [`docs/CONFIGURACAO.md`](docs/CONFIGURACAO.md).
 3. Exportar os segredos no ambiente — nunca no ficheiro:
 
 ```bash

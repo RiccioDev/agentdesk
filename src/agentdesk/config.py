@@ -340,5 +340,16 @@ def load_config(path: str | Path) -> Config:
     p = Path(path)
     if not p.exists():
         raise ConfigError(f"configuracao nao encontrada: {p}")
-    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    try:
+        raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as exc:
+        marca = getattr(exc, "problem_mark", None)
+        onde = f" (linha {marca.line + 1}, coluna {marca.column + 1})" if marca else ""
+        problema = getattr(exc, "problem", None) or str(exc)
+        dica = ""
+        if "tab" in problema.lower() or "\\t" in problema:
+            dica = " Indentacao com espacos, nunca com tab."
+        elif "mapping values" in problema:
+            dica = " Valor com dois pontos tem de ir entre aspas."
+        raise ConfigError(f"YAML invalido em {p}{onde}: {problema}.{dica}") from exc
     return parse_config(_expand(raw))

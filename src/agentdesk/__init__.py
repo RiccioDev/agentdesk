@@ -19,7 +19,12 @@ from .models import (
 from .policy import Policy
 from .style import Violation, lint
 
-__version__ = "0.1.0"
+try:  # a versao vem do pyproject.toml, para nao haver dois numeros a divergir
+    from importlib.metadata import version as _version
+
+    __version__ = _version("agentdesk")
+except Exception:  # noqa: BLE001 - a correr do codigo-fonte sem instalar
+    __version__ = "0.0.0"
 
 __all__ = [
     "Autonomy",
