@@ -1,5 +1,7 @@
 import json
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from agentdesk.config import load_config
 from agentdesk.crm.json_crm import JsonCRM
@@ -8,9 +10,14 @@ from agentdesk.factory import build_channel, build_crm, build_llm
 from agentdesk.onboarding import criar_sandbox
 from agentdesk.store import InMemoryStore
 
+# Data fixa: o sandbox e os testes nao dependem do relogio real
+# (nem da hora do dia, nem de ser fim de semana).
+HOJE = date(2026, 6, 10)  # quarta-feira
+AGORA = datetime(2026, 6, 10, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
 
 def test_sandbox_cria_ficheiros_e_configuracao_valida(tmp_path: Path):
-    caminho = criar_sandbox(tmp_path / "sandbox")
+    caminho = criar_sandbox(tmp_path / "sandbox", hoje=HOJE)
     assert caminho.exists()
     assert (caminho.parent / "clientes.json").exists()
     config = load_config(caminho)
@@ -20,7 +27,7 @@ def test_sandbox_cria_ficheiros_e_configuracao_valida(tmp_path: Path):
 
 
 def test_sandbox_tem_casos_para_todos_os_lados(tmp_path: Path):
-    caminho = criar_sandbox(tmp_path / "sandbox")
+    caminho = criar_sandbox(tmp_path / "sandbox", hoje=HOJE)
     config = load_config(caminho)
     motor = Engine(
         config,
@@ -28,6 +35,7 @@ def test_sandbox_tem_casos_para_todos_os_lados(tmp_path: Path):
         channel=build_channel(config),
         llm=build_llm(config),
         store=InMemoryStore(),
+        clock=lambda: AGORA,
     )
     plano = motor.plan()
     liberados = [i for i in plano if i.decision.allowed]
@@ -39,7 +47,7 @@ def test_sandbox_tem_casos_para_todos_os_lados(tmp_path: Path):
 
 
 def test_sandbox_permite_o_fluxo_completo(tmp_path: Path):
-    caminho = criar_sandbox(tmp_path / "sandbox")
+    caminho = criar_sandbox(tmp_path / "sandbox", hoje=HOJE)
     config = load_config(caminho)
     loja = InMemoryStore()
     motor = Engine(
@@ -48,6 +56,7 @@ def test_sandbox_permite_o_fluxo_completo(tmp_path: Path):
         channel=build_channel(config),
         llm=build_llm(config),
         store=loja,
+        clock=lambda: AGORA,
     )
     item = next(i for i in motor.plan() if i.decision.allowed)
     draft = motor.draft(item)

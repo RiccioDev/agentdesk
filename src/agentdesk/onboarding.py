@@ -213,7 +213,7 @@ def verificar_prontidao(config_path: str | Path) -> list[Check]:
     return checks
 
 
-def criar_sandbox(destino: str | Path = "sandbox") -> Path:
+def criar_sandbox(destino: str | Path = "sandbox", hoje=None) -> Path:
     """Cliente de ensaio completo: 6 clientes, canal que nao envia, CRM em JSON.
 
     Serve para experimentar o produto de ponta a ponta sem credenciais nenhumas.
@@ -225,7 +225,7 @@ def criar_sandbox(destino: str | Path = "sandbox") -> Path:
 
     pasta = Path(destino)
     pasta.mkdir(parents=True, exist_ok=True)
-    hoje = date.today()
+    hoje = hoje or date.today()
 
     def dias(atras: int) -> str:
         return (hoje - timedelta(days=atras)).isoformat()
