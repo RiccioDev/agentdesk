@@ -13,3 +13,4 @@ documentar tudo: é explicar as escolhas que alguém vai questionar.
 | 6 | Canal oficial em vez de automação de browser | Uma API documentada não parte quando o ecrã muda |
 | 7 | Autonomia é configuração | O cliente escolhe aprovar ou deixar o agente solto, no mesmo binário |
 | 8 | Playbook em vez de fine-tuning | Treinar a empresa é escrever um YAML, não ajustar pesos de um modelo |
+| 9 | Cliente edita um subconjunto, nunca o YAML | Lista fechada, mesmo validador e ficheiro separado: ele muda o que é dele sem partir nada |

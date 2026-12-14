@@ -85,6 +85,21 @@ sozinho, com travões que **não** se desligam: mensagem que falha no linter nun
 há limite diário, e uma reclamação do cliente (palavra de escalada) pausa aquele
 cliente até um humano resolver. O mesmo binário serve os dois casos.
 
+## O cliente muda o que é dele, sem tocar em YAML
+
+O agente serve uma página de configuração (`/api/`) com **lista fechada** de campos:
+
+- horário de envio, ritmo, limite mensal;
+- modo de autonomia e limite diário;
+- tom (bolhas, emojis, nome a evitar);
+- manual da empresa e exemplos por momento.
+
+Tudo passa pelo mesmo validador do programador, e as alterações vão para
+`tenant.overrides.yaml` — a configuração base nunca é reescrita, e apagar o ficheiro
+repõe tudo. Path fora da lista é recusado, valor inválido é recusado. Antes de gravar,
+dá para pré-visualizar quantas mensagens o plano mudaria. Detalhe:
+[`docs/EDITOR.md`](docs/EDITOR.md).
+
 ## Dois clientes, um código
 
 O repositório traz dois tenants completos, de sectores diferentes, sem uma linha de
@@ -147,11 +162,13 @@ export ODOO_URL=... ODOO_DB=... ODOO_LOGIN=... ODOO_PASSWORD=...
 python -m agentdesk plan --config tenants/cliente.yaml
 ```
 
-5. Subir a API (webhook + fila de aprovação):
+5. Subir a API (webhook + fila de aprovação + editor):
 
 ```bash
-python -m agentdesk serve --config tenants/cliente.yaml --port 8000
+AGENTDESK_EDITOR_TOKEN=uma-frase-longa python -m agentdesk serve --config tenants/cliente.yaml --port 8000
 ```
+
+O webhook fica em `/webhook/whatsapp`; o editor do cliente, em `/api/`.
 
 ## Testar
 
@@ -174,11 +191,12 @@ src/agentdesk/
   style.py      linter da voz da empresa
   engine.py     plan -> draft -> approve -> send
   store.py      SQLite / memória: envios, eventos, idempotência
+  editable.py   campos que o cliente pode mudar (lista fechada + validação)
   llm/          fake, OpenAI-compatível (serve OpenAI, Groq, Ollama...)
   channels/     WhatsApp Cloud API, comando legado, echo
   crm/          Odoo (JSON-RPC), memória
-  api/          FastAPI: webhook assinado e fila de aprovação
-  cli.py        demo, plan, lint, serve
+  api/          FastAPI: webhook assinado, fila de aprovação e editor (editor.html)
+  cli.py        demo, validate, plan, run, lint, serve
 examples/       YAML de referência
 docs/           arquitectura, decisões e limites
 ```

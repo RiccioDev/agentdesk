@@ -8,6 +8,8 @@ Um produto que já pode ser instalado num cliente novo:
 - política de envio com cinco travas e adiamento explícito
 - linter de voz da empresa
 - **playbook por tenant**: contexto do negócio, orientação por marco e exemplos reais
+- **editor do cliente**: lista fechada de 17 campos, validada, com ficheiro de
+  alterações separado e pré-visualização do efeito
 - geração por LLM com feedback do linter
 - **dois níveis de autonomia**: aprovação humana ou agente solto com travões
 - envio pela WhatsApp Cloud API com assinatura de webhook verificada
@@ -20,7 +22,7 @@ Um produto que já pode ser instalado num cliente novo:
 
 | Fora do âmbito | Porquê |
 |---|---|
-| Interface web | Um cliente em `auto` não precisa dela. Só faz falta a quem escolhe `approval`, e mesmo aí a API resolve. Próximo passo, com âmbito próprio. |
+| Interface web | Existe a página de configuração do cliente. Um painel multi-cliente (vários tenants, utilizadores, faturação) é outro produto — próximo passo, com âmbito próprio. |
 | Multi-tenant num processo | Um processo por cliente é mais simples, mais seguro e mais fácil de facturar. |
 | Templates aprovados pela Meta | Texto livre cobre a janela de 24h. Templates exigem processo de aprovação e outra modelação. |
 | Envio automático sem linter | `auto` existe, mas mensagem com violação de voz nunca sai sozinha. |
@@ -31,19 +33,22 @@ Um produto que já pode ser instalado num cliente novo:
 
 ## Próximos passos, por ordem de valor
 
-1. **Interface de aprovação** (uma página: fila, texto, aprovar/rejeitar, motivo) —
-   para clientes em `approval`, que hoje dependem da API.
-2. **Relatório diário** para o gestor: o que venceu, o que saiu, o que ficou bloqueado
+1. **Relatório diário** para o gestor: o que venceu, o que saiu, o que ficou bloqueado
    e porquê. Sai do `events` que já existe — e é o que um cliente em `auto` precisa
    para confiar no agente.
+2. **Edição por linguagem natural no editor**: "quero falar com os clientes 30 dias
+   depois da compra" → alteração proposta, validada e mostrada em diff antes de
+   gravar. O mecanismo de overrides validados já existe; falta a tradução.
 3. **Onboarding do playbook assistido**: importar 20 mensagens reais da empresa e
    transformá-las em `examples` por marco.
-4. **Templates da Meta** para contacto fora da janela de 24h.
-5. **Adaptador genérico de CRM** para uma segunda integração real (HubSpot ou um CRM
+4. **Histórico de alterações do cliente** na página (quem mudou o quê e quando), a
+   partir do ficheiro de overrides versionado.
+5. **Templates da Meta** para contacto fora da janela de 24h.
+6. **Adaptador genérico de CRM** para uma segunda integração real (HubSpot ou um CRM
    próprio por REST), que é a prova de que o núcleo é mesmo independente.
-6. **Métricas de conversa**: tempo até resposta, taxa de resposta por tipo de marco.
+7. **Métricas de conversa**: tempo até resposta, taxa de resposta por tipo de marco.
    Sem isto não se prova o retorno do serviço.
-7. **Importação de clientes** por CSV, para clientes sem CRM.
+8. **Importação de clientes** por CSV, para clientes sem CRM.
 
 ## Critério de pronto para um cliente novo
 
