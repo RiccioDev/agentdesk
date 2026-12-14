@@ -109,7 +109,7 @@ Dois formatos aparecem na prática:
 | Clássico | `res.partner` | `sale.order` | `partner_id` |
 | Cartão-é-cliente | `crm.lead` | `crm.lead` | o próprio `id` |
 
-No segundo (caso comum), o cartão tem nome, telefone, produto e `sale_date`, e
+No segundo (o caso mais comum em PME), o cartão tem nome, telefone, produto e `sale_date`, e
 não há parceiro ligado: o YAML fica `contact_model: crm.lead`, `purchase_model:
 crm.lead` e `mapping.partner: id`.
 

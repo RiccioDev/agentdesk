@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Criar ambiente e instalar
+        run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install -e ".[api,dev]"
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      - name: Testes
+        run: uv run --no-sync pytest
+
+      - name: Demo sem rede
+        run: uv run --no-sync python -m agentdesk demo > /dev/null
+
+      - name: Sandbox ponta a ponta
+        run: |
+          uv run --no-sync python -m agentdesk sandbox --dir sandbox
+          uv run --no-sync python -m agentdesk validate --config sandbox/tenant.yaml
+          uv run --no-sync python -m agentdesk plan --config sandbox/tenant.yaml

@@ -1,5 +1,9 @@
 # agentdesk
 
+[![CI](https://github.com/RiccioDev/agentdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/RiccioDev/agentdesk/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+
 Agente de pós-venda replicável: cadência, aprovação humana e entrega por WhatsApp.
 Um cliente novo entra com um ficheiro YAML, não com código novo.
 
@@ -7,6 +11,11 @@ Um cliente novo entra com um ficheiro YAML, não com código novo.
 > que estava escrita como centenas de scripts de uso único. Este repositório é a
 > reescrita: o que era procedimento dentro da cabeça de uma pessoa passou a ser
 > código testável.
+
+![Editor de configuração do cliente](docs/assets/editor.png)
+
+*O editor que o cliente usa: lista fechada de campos, validada pelo mesmo código do
+programador, com pré-visualização do efeito antes de gravar.*
 
 ## O problema
 

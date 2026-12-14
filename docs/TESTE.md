@@ -111,7 +111,7 @@ Estes quatro só se provam com um cliente real e uma semana de `approval`.
 ## Definição de pronto para chamar v1
 
 - Nível 1 e nível 2 completos, com esta saída;
-- Nível 3 feito uma vez, com um número de teste e um CRM real (pode ser o de um cliente);
+- Nível 3 feito uma vez, com um número de teste e um CRM real;
 - `agentdesk onboard` sem `[falta]` no tenant real;
 - uma semana em `approval` sem mensagem estranha;
 - só então: `auto`, com `review_rate: 0.1`.
