@@ -1,0 +1,89 @@
+# Tenant novo. Gerado por: agentdesk new-tenant
+# Preencher o que esta entre < >. Validar com: agentdesk validate --config <este ficheiro>
+
+tenant:
+  id: {{id}}
+  name: "{{nome}}"
+  description: "<o que a empresa faz, em uma frase>"
+
+business:
+  timezone: {{fuso}}
+  quiet_hours: [8, 18]
+  business_days_only: true
+  min_business_days_between: 3
+  recent_store_contact_days: 60
+  max_messages_per_month: 4
+  thread_active_hours: 24
+
+# Comecar em approval: nada sai sem alguem ver. Passar a auto quando houver confianca.
+autonomy:
+  mode: approval
+  max_messages_per_day: 30
+  review_rate: 0.0
+
+voice:
+  language: pt-BR
+  max_bubbles: 2
+  max_chars_per_bubble: 420
+  max_emojis_per_bubble: 2
+  forbidden_chars: ["-", "\u2014", "\u2013"]
+  forbidden_terms: []
+  question_alone_last: true
+  self_name: "<nome do vendedor que nunca deve ser escrito>"
+  forbid_product_mention_on_first_contact: true
+
+# O manual da empresa: o que ela vende, como fala, o que quer em cada momento.
+# Os exemplos sao mensagens reais ja aprovadas por ela. Sem exemplos, o agente
+# escreve generico.
+playbook:
+  company: "<a empresa em uma frase>"
+  products: []
+  dos:
+    - "tratar por voce"
+  donts:
+    - "prometer prazo de entrega"
+  faq: []
+  milestones: {}
+
+# A regua. Cada rule tem de ter exactamente uma origem de data:
+#   after_days | after_years | birthday | on_month_day
+# Ajustar os marcos ao negocio do cliente (nao copiar os de outro cliente).
+cadence:
+  rules:
+    - kind: primeiro_contacto
+      label: "Primeiro contacto"
+      after_days: 0
+      grace_days: 400
+      requires_first_contact: false
+    - kind: pos_venda_30_dias
+      label: "Pos venda (30 dias)"
+      after_days: 30
+      grace_days: 15
+    - kind: aniversario
+      label: "Aniversario"
+      birthday: true
+      grace_days: 1
+      missing_kind: pedir_aniversario
+      missing_after_days: 30
+      missing_grace_days: 45
+
+channel:
+  type: whatsapp_cloud
+  phone_number_id: ${WHATSAPP_PHONE_NUMBER_ID}
+  token: ${WHATSAPP_TOKEN}
+
+crm:
+  type: odoo
+  url: ${ODOO_URL}
+  db: ${ODOO_DB}
+  login: ${ODOO_LOGIN}
+  password: ${ODOO_PASSWORD}
+  contact_model: res.partner
+  purchase_model: sale.order
+  mapping:
+    id: id
+    name: name
+    phone: phone
+    birthday: birthday
+    sold_on: date_order
+    partner: partner_id

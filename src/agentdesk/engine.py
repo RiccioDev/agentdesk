@@ -103,12 +103,14 @@ class Engine:
         return local_time(self.now(), self.config.business.timezone).date()
 
     # -- 1. plano ----------------------------------------------------------
-    def plan(self, today: date | None = None) -> list[PlanItem]:
+    def plan(self, today: date | None = None, limit: int | None = None) -> list[PlanItem]:
         dia = today or self.today()
         agora = self.now()
         plano: list[PlanItem] = []
 
         for contact in self.crm.list_contacts():
+            if limit is not None and len(plano) >= limit:
+                break
             try:
                 purchases = self.crm.purchases_for(contact.id)
             except Exception as exc:  # noqa: BLE001 - um cliente nao derruba o plano

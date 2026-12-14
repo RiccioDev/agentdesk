@@ -220,6 +220,49 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_new_tenant(args: argparse.Namespace) -> int:
+    """Cria tenants/<id>.yaml a partir do modelo vazio, ja validado."""
+    from .onboarding import criar_tenant
+
+    try:
+        caminho = criar_tenant(
+            tenant_id=args.id,
+            nome=args.nome,
+            fuso=args.fuso,
+            destino=args.out,
+            forcar=args.forcar,
+        )
+    except ConfigError as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 2
+
+    print(f"tenant criado: {caminho}")
+    print()
+    print("proximos passos:")
+    print(f"  1. preencher o que esta entre < > (playbook, marcos, voz) em {caminho}")
+    print(f"  2. agentdesk validate --config {caminho}")
+    print(f"  3. agentdesk onboard  --config {caminho}   (o que falta para ligar)")
+    return 0
+
+
+def cmd_onboard(args: argparse.Namespace) -> int:
+    """Relatorio de prontidao: o que falta para este tenant poder ligar."""
+    from .onboarding import verificar_prontidao
+
+    checks = verificar_prontidao(args.config)
+    print(f"Prontidao do tenant: {args.config}")
+    print()
+    for check in checks:
+        print(f"  [{check.status:<5}] {check.nome:<22} {check.detalhe}")
+    faltam = [c for c in checks if c.status == "falta"]
+    print()
+    if faltam:
+        print(f"NAO esta pronto: {len(faltam)} item(ns) em falta.")
+        return 1
+    print("Pronto para ligar.")
+    return 0
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     """Diz se o YAML esta correcto, sem precisar de CRM, canal ou rede."""
     config = load_tenant(args.config)
@@ -324,6 +367,20 @@ def main(argv: list[str] | None = None) -> int:
     validate = sub.add_parser("validate", help="verifica o YAML do tenant e resume o que leu")
     validate.add_argument("--config", required=True)
     validate.set_defaults(func=cmd_validate)
+
+    novo = sub.add_parser("new-tenant", help="cria um tenant novo a partir do modelo vazio")
+    novo.add_argument("--id", required=True, help="identificador curto (ex. clinica-sorriso)")
+    novo.add_argument("--nome", required=True, help="nome da empresa")
+    novo.add_argument("--fuso", default="America/Sao_Paulo")
+    novo.add_argument(
+        "--out", default=None, help="caminho de saida (por omissao tenants/<id>.yaml)"
+    )
+    novo.add_argument("--forcar", action="store_true", help="substituir se ja existir")
+    novo.set_defaults(func=cmd_new_tenant)
+
+    onboard = sub.add_parser("onboard", help="relatorio do que falta para o tenant ligar")
+    onboard.add_argument("--config", required=True)
+    onboard.set_defaults(func=cmd_onboard)
 
     run_cmd = sub.add_parser("run", help="uma volta completa: planear, escrever e enviar")
     run_cmd.add_argument("--config", required=True)

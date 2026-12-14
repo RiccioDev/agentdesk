@@ -10,6 +10,8 @@ Um produto que já pode ser instalado num cliente novo:
 - **playbook por tenant**: contexto do negócio, orientação por marco e exemplos reais
 - **editor do cliente**: lista fechada de 17 campos, validada, com ficheiro de
   alterações separado e pré-visualização do efeito
+- **pacote de onboarding**: `new-tenant` cria e valida o esqueleto; `onboard` corre
+  o relatório de prontidão (config, CRM, canal, LLM, estado, plano) antes de ligar
 - geração por LLM com feedback do linter
 - **dois níveis de autonomia**: aprovação humana ou agente solto com travões
 - envio pela WhatsApp Cloud API com assinatura de webhook verificada

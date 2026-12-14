@@ -141,7 +141,13 @@ python -m agentdesk run  --config tenants/cliente.yaml --limite 10  # uma volta 
 
 ## Um cliente novo em cinco minutos
 
-1. Copiar `examples/tenant.example.yaml` para `tenants/<cliente>.yaml`.
+0. Criar o esqueleto do tenant, já validado, a partir do modelo vazio:
+
+```bash
+python -m agentdesk new-tenant --id clinica-sorriso --nome "Clinica Sorriso" --fuso America/Sao_Paulo
+```
+
+1. Preencher `tenants/<cliente>.yaml`:
 2. Preencher `business` (fuso, horário, cadência), `voice` (o tom), `cadence.rules`
    (os marcos que interessam ao negócio), `playbook` (o manual da empresa, com
    exemplos reais) e `autonomy` (aprovar ou automático). Referência de todas as
@@ -169,6 +175,15 @@ AGENTDESK_EDITOR_TOKEN=uma-frase-longa python -m agentdesk serve --config tenant
 ```
 
 O webhook fica em `/webhook/whatsapp`; o editor do cliente, em `/api/`.
+
+6. Antes de ligar, o relatório de prontidão diz o que falta:
+
+```bash
+python -m agentdesk onboard --config tenants/cliente.yaml
+```
+
+Processo completo, com questionário para o cliente:
+[`docs/ONBOARDING.md`](docs/ONBOARDING.md).
 
 ## Testar
 
