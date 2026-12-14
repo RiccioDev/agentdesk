@@ -33,7 +33,7 @@ No Windows, duplo clique em `testar.cmd` (ensaio completo com 6 clientes falsos)
 
 Pós-venda em empresas pequenas vive numa folha de cálculo e na memória de quem atende:
 
-- o cliente comprou há 90 dias e devia receber o primeiro giro;
+- o cliente comprou há 90 dias e devia receber a mensagem de acompanhamento;
 - a loja já falou com ele há duas semanas, insistir agora é atropelar o colega;
 - a cliente faz anos amanhã e o parabéns só se dá no dia;
 - a mensagem sai com travessão, com o nome do vendedor e com três perguntas;
