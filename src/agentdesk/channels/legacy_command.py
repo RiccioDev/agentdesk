@@ -1,4 +1,4 @@
-"""Adaptador legado: plataformas sem API de envio (ex. plataforma por automacao).
+"""Adaptador legado: plataformas sem API de envio (automacao de browser).
 
 Nao ha magia aqui. O canal legado nao fala o protocolo do fornecedor: delega
 num comando externo que ja sabe enviar (um script, um bridge, um worker). O
@@ -11,7 +11,7 @@ Exemplo de configuracao:
 
     channel:
       type: legacy_command
-      command: ["python", "scripts/enviar_plataforma.py", "--json"]
+      command: ["python", "scripts/enviar_legado.py", "--json"]
 
 Este adaptador existe para manter um cliente antigo a funcionar enquanto ele
 migra para a API oficial. Nao e o caminho recomendado para clientes novos.

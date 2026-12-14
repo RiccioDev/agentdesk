@@ -1,7 +1,8 @@
 """Tipos de dominio do agentdesk.
 
-Todos os modulos falam nestes tipos. Nenhum deles conhece HTTP, Odoo, plataforma
-ou WhatsApp: e isso que permite trocar de fornecedor sem tocar no nucleo.
+Todos os modulos falam nestes tipos. Nenhum deles conhece HTTP, Odoo, um
+fornecedor de WhatsApp ou um LLM: e isso que permite trocar de fornecedor sem
+tocar no nucleo.
 """
 
 from __future__ import annotations

@@ -84,7 +84,7 @@ cadence:
 # Um cliente novo usa whatsapp_cloud.
 channel:
   type: legacy_command
-  command: ["python", "bridge_plataforma.py", "--json"]
+  command: ["python", "bridge_legado.py", "--json"]
 
 crm:
   type: odoo
