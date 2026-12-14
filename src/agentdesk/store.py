@@ -7,8 +7,10 @@ resto do codigo.
 
 from __future__ import annotations
 
+import functools
 import json
 import sqlite3
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -135,6 +137,22 @@ def _iso(value: datetime) -> str:
     return value.isoformat(timespec="seconds")
 
 
+def _locked(method):
+    """Serializa o acesso à ligação SQLite.
+
+    O FastAPI corre os endpoints sincronos num threadpool, e a ligação sqlite3
+    nasce no thread principal. Sem isto, o primeiro GET rebenta com
+    'SQLite objects created in a thread can only be used in that same thread'.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+
+    return wrapper
+
+
 class SqliteStore:
     """Store duravel. Um ficheiro por instalacao (ou por tenant)."""
 
@@ -142,15 +160,18 @@ class SqliteStore:
         self.path = Path(path)
         if self.path.parent and str(self.path.parent) not in ("", "."):
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(self.path))
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(_SCHEMA)
         self._conn.commit()
 
+    @_locked
     def close(self) -> None:
         self._conn.close()
 
     # -- rascunhos ---------------------------------------------------------
+    @_locked
     def save_draft(self, draft: Draft) -> None:
         self._conn.execute(
             "INSERT OR REPLACE INTO drafts "
@@ -169,15 +190,18 @@ class SqliteStore:
         )
         self._conn.commit()
 
+    @_locked
     def get_draft(self, draft_id: str) -> Draft:
         row = self._conn.execute("SELECT * FROM drafts WHERE id = ?", (draft_id,)).fetchone()
         if row is None:
             raise KeyError(f"rascunho inexistente: {draft_id}")
         return self._row_to_draft(row)
 
+    @_locked
     def update_draft(self, draft: Draft) -> None:
         self.save_draft(draft)
 
+    @_locked
     def list_drafts(self, status: DraftStatus | None = None) -> list[Draft]:
         if status is None:
             rows = self._conn.execute(
@@ -205,12 +229,14 @@ class SqliteStore:
         )
 
     # -- envios ------------------------------------------------------------
+    @_locked
     def already_sent(self, milestone_key: str) -> bool:
         row = self._conn.execute(
             "SELECT 1 FROM sends WHERE milestone_key = ?", (milestone_key,)
         ).fetchone()
         return row is not None
 
+    @_locked
     def mark_sent(self, draft: Draft, *, at: datetime, provider_id: str | None) -> None:
         self._conn.execute(
             "INSERT OR REPLACE INTO sends "
@@ -220,6 +246,7 @@ class SqliteStore:
         )
         self._conn.commit()
 
+    @_locked
     def last_contact_at(self, contact_id: str) -> datetime | None:
         row = self._conn.execute(
             "SELECT MAX(sent_at) AS sent FROM sends WHERE contact_id = ?", (contact_id,)
@@ -231,6 +258,7 @@ class SqliteStore:
             candidates.append(inbound)
         return max(candidates) if candidates else None
 
+    @_locked
     def last_inbound_at(self, contact_id: str) -> datetime | None:
         row = self._conn.execute(
             "SELECT MAX(at) AS at FROM events WHERE contact_id = ? AND kind = 'inbound'",
@@ -239,6 +267,7 @@ class SqliteStore:
         at = row["at"] if row else None
         return datetime.fromisoformat(at) if at else None
 
+    @_locked
     def sent_this_month(self, contact_id: str, year: int, month: int) -> int:
         prefix = f"{year:04d}-{month:02d}"
         row = self._conn.execute(
@@ -248,6 +277,7 @@ class SqliteStore:
         return int(row["n"]) if row else 0
 
     # -- eventos -----------------------------------------------------------
+    @_locked
     def record_event(self, contact_id: str, kind: str, at: datetime, payload: dict) -> None:
         self._conn.execute(
             "INSERT INTO events (contact_id, kind, at, payload) VALUES (?, ?, ?, ?)",
@@ -255,6 +285,7 @@ class SqliteStore:
         )
         self._conn.commit()
 
+    @_locked
     def events(self, contact_id: str | None = None) -> list[dict[str, Any]]:
         if contact_id is None:
             rows = self._conn.execute("SELECT * FROM events ORDER BY id").fetchall()

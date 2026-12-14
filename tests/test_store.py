@@ -1,3 +1,4 @@
+import threading
 from datetime import UTC, datetime, timedelta
 
 from agentdesk.models import Draft, DraftStatus
@@ -72,4 +73,23 @@ def test_listar_por_estado(tmp_path):
 
     assert len(store.list_drafts()) == 2
     assert [d.id for d in store.list_drafts(DraftStatus.SENT)] == [b.id]
+    store.close()
+
+
+def test_uso_a_partir_de_outra_thread(tmp_path):
+    """O FastAPI serve endpoints sincronos num threadpool; o store tem de aguentar."""
+    store = SqliteStore(tmp_path / "estado.sqlite")
+    resultado: dict = {}
+
+    def tarefa() -> None:
+        store.save_draft(draft_para("1:giro:2026-03-10"))
+        store.record_event("1", "inbound", AGORA, {"text": "oi"})
+        resultado["n"] = len(store.list_drafts())
+        resultado["eventos"] = len(store.events())
+
+    thread = threading.Thread(target=tarefa)
+    thread.start()
+    thread.join()
+
+    assert resultado == {"n": 1, "eventos": 1}
     store.close()
