@@ -239,6 +239,7 @@ src/agentdesk/
   cli.py        demo, validate, plan, run, lint, serve
 examples/       YAML de referência
 docs/           arquitectura, decisões e limites
+docs/LER-O-CODIGO.md   guia de leitura: 5 passagens, do fluxo para dentro
 ```
 
 ## Limites conhecidos (v1)
