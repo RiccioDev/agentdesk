@@ -200,3 +200,162 @@ def verificar_prontidao(config_path: str | Path) -> list[Check]:
         checks.append(Check("falta", "plano", str(exc)))
 
     return checks
+
+
+def criar_sandbox(destino: str | Path = "sandbox") -> Path:
+    """Cliente de ensaio completo: 6 clientes, canal que nao envia, CRM em JSON.
+
+    Serve para experimentar o produto de ponta a ponta sem credenciais nenhumas.
+    """
+    import json
+    from datetime import date, timedelta
+
+    import yaml
+
+    pasta = Path(destino)
+    pasta.mkdir(parents=True, exist_ok=True)
+    hoje = date.today()
+
+    def dias(atras: int) -> str:
+        return (hoje - timedelta(days=atras)).isoformat()
+
+    clientes = {
+        "contacts": [
+            {
+                "id": "1",
+                "name": "Ana Souza",
+                "phone": "+5571999990001",
+                "birthday": f"1990-{hoje.month:02d}-{hoje.day:02d}",
+            },
+            {"id": "2", "name": "Bruno Lima", "phone": "+5571999990002"},
+            {
+                "id": "3",
+                "name": "Carla Dias",
+                "phone": "+5571999990003",
+                "birthday": f"1985-{hoje.month:02d}-01",
+            },
+            {"id": "4", "name": "Diego Alves", "phone": "+5571999990004", "opted_out": True},
+            {"id": "5", "name": "Elisa Rocha", "phone": "+5571999990005"},
+            {"id": "6", "name": "Fabio Nunes", "phone": "+5571999990006"},
+        ],
+        "purchases": [
+            {
+                "contact_id": "1",
+                "sold_on": dias(100),
+                "product": "produto A",
+                "store": "Loja Centro",
+            },
+            {
+                "contact_id": "2",
+                "sold_on": dias(10),
+                "product": "produto B",
+                "store": "Loja Centro",
+            },
+            {
+                "contact_id": "3",
+                "sold_on": date(hoje.year - 2, hoje.month, 1).isoformat(),
+                "product": "produto A",
+                "store": "Loja Shopping",
+            },
+            {
+                "contact_id": "4",
+                "sold_on": dias(100),
+                "product": "produto A",
+                "store": "Loja Centro",
+            },
+            {
+                "contact_id": "5",
+                "sold_on": dias(40),
+                "product": "produto B",
+                "store": "Loja Centro",
+            },
+            {
+                "contact_id": "6",
+                "sold_on": dias(5),
+                "product": "produto C",
+                "store": "Loja Shopping",
+            },
+        ],
+        # a loja falou com a Elisa ha 5 dias: nao se atropela o trabalho dela
+        "store_contacts": {"5": dias(5)},
+    }
+    (pasta / "clientes.json").write_text(
+        json.dumps(clientes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    tenant = {
+        "tenant": {
+            "id": "sandbox",
+            "name": "Loja Sandbox",
+            "description": "Cliente de ensaio: 6 clientes, canal que nao envia",
+        },
+        "business": {
+            "timezone": "America/Sao_Paulo",
+            "quiet_hours": [8, 18],
+            "min_business_days_between": 3,
+            "max_messages_per_month": 4,
+        },
+        "autonomy": {"mode": "approval", "max_messages_per_day": 10},
+        "voice": {
+            "language": "pt-BR",
+            "max_bubbles": 2,
+            "forbidden_chars": ["-", "\u2014", "\u2013"],
+            "question_alone_last": True,
+            "self_name": "Joao",
+            "forbid_product_mention_on_first_contact": True,
+        },
+        "playbook": {
+            "company": "Loja Sandbox, venda de produtos A, B e C",
+            "products": ["produto A", "produto B", "produto C"],
+            "dos": ["tratar por voce"],
+            "donts": ["prometer prazo de entrega"],
+            "milestones": {
+                "primeiro_giro": {
+                    "guide": "lembrar um cuidado simples com o produto",
+                    "examples": [
+                        "Oi, Ana! Passando para lembrar de um cuidado simples com o produto.\n"
+                        "Consegue fazer isso esta semana?"
+                    ],
+                }
+            },
+        },
+        "cadence": {
+            "rules": [
+                {
+                    "kind": "primeiro_contato",
+                    "label": "Primeiro contacto",
+                    "after_days": 0,
+                    "grace_days": 400,
+                    "requires_first_contact": False,
+                },
+                {
+                    "kind": "primeiro_giro",
+                    "label": "Primeiro giro (90 dias)",
+                    "after_days": 90,
+                    "grace_days": 30,
+                },
+                {
+                    "kind": "aniversario",
+                    "label": "Aniversario",
+                    "birthday": True,
+                    "grace_days": 1,
+                    "missing_kind": "pedir_aniversario",
+                    "missing_after_days": 30,
+                    "missing_grace_days": 45,
+                },
+                {"kind": "dois_anos", "label": "2 anos", "after_years": 2, "grace_days": 30},
+            ]
+        },
+        "channel": {"type": "echo"},
+        "crm": {"type": "json", "path": str((pasta / "clientes.json").as_posix())},
+    }
+
+    caminho = pasta / "tenant.yaml"
+    caminho.write_text(
+        "# Sandbox gerado por: agentdesk sandbox\n"
+        "# Canal 'echo' nao envia nada. O CRM le de clientes.json ao lado.\n"
+        + yaml.safe_dump(tenant, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+    load_config(caminho)
+    return caminho

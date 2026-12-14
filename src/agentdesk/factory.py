@@ -24,6 +24,10 @@ def build_crm(config: Config):
     opcoes = dict(config.crm.options)
     if tipo == "memory":
         return InMemoryCRM()
+    if tipo == "json":
+        from .crm.json_crm import JsonCRM
+
+        return JsonCRM(str(opcoes.get("path", "clientes.json")))
     if tipo == "odoo":
         return OdooCRM(
             url=str(opcoes.get("url", "")),

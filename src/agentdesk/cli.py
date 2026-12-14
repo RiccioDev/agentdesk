@@ -263,6 +263,31 @@ def cmd_onboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sandbox(args: argparse.Namespace) -> int:
+    """Cria um cliente de ensaio completo, sem credenciais nem envios reais."""
+    from .onboarding import criar_sandbox
+
+    try:
+        caminho = criar_sandbox(args.dir)
+    except (ConfigError, OSError) as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 2
+
+    pasta = caminho.parent
+    print(f"sandbox criado: {pasta.resolve()}")
+    print(f"  {caminho.name:<16} configuracao do cliente de ensaio (canal echo: nao envia nada)")
+    print(f"  {'clientes.json':<16} 6 clientes com compras em datas reais")
+    print(f"  {'notas.md':<16} criado quando o CRM receber notas")
+    print()
+    print("para experimentar:")
+    print(f"  agentdesk validate --config {caminho}")
+    print(f"  agentdesk onboard  --config {caminho}")
+    print(f"  agentdesk plan     --config {caminho}")
+    print(f"  agentdesk run      --config {caminho} --limite 5")
+    print(f"  agentdesk serve    --config {caminho} --port 8000   (editor em /api/)")
+    return 0
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     """Diz se o YAML esta correcto, sem precisar de CRM, canal ou rede."""
     config = load_tenant(args.config)
@@ -289,9 +314,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
     print(f"  marcos      : {len(config.rules)} -> " + ", ".join(r.kind for r in config.rules))
     pb = config.playbook
     exemplos = sum(len(g.examples) for g in pb.milestones.values())
+    marcos_guia = len(pb.milestones)
     print(
         f"  playbook    : {len(pb.products)} produtos,"
-        f" {len(pb.milestones)} marcos com guia, {exemplos} exemplos"
+        f" {marcos_guia} {'marco' if marcos_guia == 1 else 'marcos'} com guia,"
+        f" {exemplos} {'exemplo' if exemplos == 1 else 'exemplos'}"
     )
     return 0
 
@@ -381,6 +408,10 @@ def main(argv: list[str] | None = None) -> int:
     onboard = sub.add_parser("onboard", help="relatorio do que falta para o tenant ligar")
     onboard.add_argument("--config", required=True)
     onboard.set_defaults(func=cmd_onboard)
+
+    sandbox = sub.add_parser("sandbox", help="cria um cliente de ensaio (nao envia nada)")
+    sandbox.add_argument("--dir", default="sandbox", help="pasta de destino")
+    sandbox.set_defaults(func=cmd_sandbox)
 
     run_cmd = sub.add_parser("run", help="uma volta completa: planear, escrever e enviar")
     run_cmd.add_argument("--config", required=True)

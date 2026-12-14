@@ -43,7 +43,7 @@ def test_validate_resume_a_configuracao(tmp_path, capsys):
     assert "teste-cli" in saida
     assert "autonomia   : auto" in saida
     assert "primeiro_giro, aniversario" in saida
-    assert "1 marcos com guia" in saida
+    assert "1 marco com guia" in saida
 
 
 def test_validate_recusa_yaml_errado(tmp_path, capsys):
