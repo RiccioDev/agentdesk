@@ -1,0 +1,103 @@
+# Cliente de referencia: pos-venda de colchoes.
+# Este ficheiro descreve a operacao real que originou o agentdesk, sem dados de
+# clientes. Serve para mostrar que a cadencia toda cabe em configuracao.
+
+tenant:
+  id: colchoes-exemplo
+  name: "Loja de Colchoes Exemplo"
+  description: "Pos-venda de colchoes e enxoval, duas lojas, atendimento em pt-BR"
+
+business:
+  timezone: America/Bahia
+  quiet_hours: [8, 18]
+  business_days_only: true
+  min_business_days_between: 3
+  recent_store_contact_days: 60
+  max_messages_per_month: 4
+  require_approval: true
+  thread_active_hours: 24
+
+voice:
+  language: pt-BR
+  max_bubbles: 2
+  max_chars_per_bubble: 420
+  max_emojis_per_bubble: 2
+  forbidden_chars: ["-", "\u2014", "\u2013"]
+  forbidden_terms: ["tu ", "tens", "estas", "est\u00e1s"]
+  question_alone_last: true
+  self_name: "Joao"
+  forbid_product_mention_on_first_contact: true
+
+cadence:
+  rules:
+    # Contacto inicial: vale para quem comprou no passado e nunca foi atendido.
+    - kind: primeiro_contato
+      label: "Primeiro contacto"
+      after_days: 0
+      grace_days: 400
+      requires_first_contact: false
+
+    # Primeiro giro do colchao, 90 dias depois da venda.
+    - kind: primeiro_giro
+      label: "Primeiro giro (90 dias)"
+      after_days: 90
+      grace_days: 30
+
+    # Data fixa: verao no Brasil, campanha de virada de colchao.
+    - kind: giro_verao
+      label: "Giro de verao"
+      on_month_day: [12, 21]
+      grace_days: 7
+
+    # Aniversario do cliente. Sem data, o contacto seguinte pede a data.
+    - kind: aniversario
+      label: "Aniversario"
+      birthday: true
+      grace_days: 1
+      missing_kind: pedir_aniversario
+      missing_after_days: 30
+      missing_grace_days: 45
+
+    # Marco vencido nao se cria: 1 ano so vale dentro do prazo.
+    - kind: um_ano
+      label: "1 ano de compra"
+      after_years: 1
+      grace_days: 0
+
+    - kind: dois_anos
+      label: "2 anos de compra"
+      after_years: 2
+      grace_days: 30
+
+    - kind: tres_anos
+      label: "3 anos de compra (higienizacao)"
+      after_years: 3
+      grace_days: 30
+
+    - kind: cinco_anos
+      label: "5 anos de compra"
+      after_years: 5
+      grace_days: 30
+
+# Hoje a operacao real envia por uma plataforma sem API (automacao de browser).
+# Por isso o canal legado: o produto chama um comando que sabe enviar.
+# Um cliente novo usa whatsapp_cloud.
+channel:
+  type: legacy_command
+  command: ["python", "bridge_plataforma.py", "--json"]
+
+crm:
+  type: odoo
+  url: ${ODOO_URL}
+  db: ${ODOO_DB}
+  login: ${ODOO_LOGIN}
+  password: ${ODOO_PASSWORD}
+  contact_model: res.partner
+  purchase_model: sale.order
+  mapping:
+    id: id
+    name: name
+    phone: phone
+    birthday: birthday
+    sold_on: date_order
+    partner: partner_id

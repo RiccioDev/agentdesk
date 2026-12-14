@@ -1,0 +1,68 @@
+# Modelo de configuracao de um cliente (tenant).
+# Copiar para tenants/<cliente>.yaml e preencher. Segredos vem do ambiente.
+
+tenant:
+  id: exemplo
+  name: "Loja Exemplo"
+  description: "Pos-venda de colchoes e enxoval"
+
+business:
+  timezone: America/Bahia
+  quiet_hours: [8, 18]
+  business_days_only: true
+  min_business_days_between: 3
+  recent_store_contact_days: 60
+  max_messages_per_month: 4
+  require_approval: true
+
+voice:
+  language: pt-BR
+  max_bubbles: 2
+  max_chars_per_bubble: 420
+  max_emojis_per_bubble: 2
+  forbidden_chars: ["-", "\u2014", "\u2013"]
+  forbidden_terms: ["tu ", "tens", "estas", "est\u00e1s"]
+  question_alone_last: true
+  self_name: "Seu Nome"
+  forbid_product_mention_on_first_contact: true
+
+cadence:
+  rules:
+    - kind: primeiro_giro
+      label: "Primeiro giro (90 dias)"
+      after_days: 90
+    - kind: aniversario
+      label: "Aniversario"
+      birthday: true
+      lead_days: 0
+      grace_days: 1
+      missing_kind: pedir_aniversario
+      missing_after_days: 30
+      missing_grace_days: 45
+    - kind: um_ano
+      label: "1 ano de compra"
+      after_years: 1
+      grace_days: 45
+    - kind: dois_anos
+      label: "2 anos de compra"
+      after_years: 2
+    - kind: tres_anos
+      label: "3 anos de compra"
+      after_years: 3
+    - kind: cinco_anos
+      label: "5 anos de compra"
+      after_years: 5
+
+channel:
+  type: whatsapp_cloud
+  phone_number_id: ${WHATSAPP_PHONE_NUMBER_ID}
+  token: ${WHATSAPP_TOKEN}
+  api_version: v21.0
+
+crm:
+  type: odoo
+  url: ${ODOO_URL}
+  db: ${ODOO_DB}
+  login: ${ODOO_LOGIN}
+  password: ${ODOO_PASSWORD}
+  activity_user_id: 0
