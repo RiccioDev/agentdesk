@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from ..config import Voice
+from ..config import Playbook, Voice
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +19,7 @@ class ComposeRequest:
     is_first_contact: bool
     context: dict[str, Any] = field(default_factory=dict)
     feedback: tuple[str, ...] = ()
+    playbook: Playbook | None = None
 
 
 class LLMProvider(Protocol):
@@ -36,6 +37,29 @@ def first_name(full_name: str) -> str:
 
 def _first_names_parts(request: ComposeRequest) -> str:
     return first_name(request.contact_name)
+def _blocos_da_empresa(request: ComposeRequest) -> list[str]:
+    """O manual do cliente: o que ele vende, como fala, o que quer dizer aqui."""
+    pb = request.playbook
+    if pb is None:
+        return []
+    blocos: list[str] = []
+    if pb.company:
+        blocos.append(f"Empresa: {pb.company}")
+    if pb.products:
+        blocos.append("O que a empresa vende: " + "; ".join(pb.products))
+    guia = pb.guide_for(request.kind)
+    if guia.guide:
+        blocos.append(f"Orientacao para este marco: {guia.guide}")
+    if guia.examples:
+        exemplos = "\n".join(f"  {i}. {e}" for i, e in enumerate(guia.examples, start=1))
+        blocos.append("Mensagens que a propria empresa aprovou:\n" + exemplos)
+    if pb.dos:
+        blocos.append("Sempre: " + "; ".join(pb.dos))
+    if pb.donts:
+        blocos.append("Nunca: " + "; ".join(pb.donts))
+    if pb.faq:
+        blocos.append("Perguntas frequentes:\n" + "\n".join(f"  - {f}" for f in pb.faq))
+    return blocos
 
 
 def build_messages(request: ComposeRequest) -> list[dict[str, str]]:
@@ -59,12 +83,17 @@ def build_messages(request: ComposeRequest) -> list[dict[str, str]]:
         regras.append(f"nunca escrever o nome {voice.self_name}")
 
     contexto = "\n".join(f"{k}: {v}" for k, v in request.context.items() if v)
+    empresa = "\n".join(_blocos_da_empresa(request))
     user = (
         f"Cliente: {request.contact_name}\n"
         f"Marco da jornada: {request.label or request.kind}\n"
         f"Primeiro contacto: {'sim' if request.is_first_contact else 'nao'}\n"
-        f"{contexto}\n\n"
-        "Escreve a mensagem. Responde apenas JSON: "
+        f"{contexto}\n"
+    )
+    if empresa:
+        user += f"\nManual desta empresa:\n{empresa}\n"
+    user += (
+        "\nEscreve a mensagem seguindo o manual da empresa. Responde apenas JSON: "
         '{"bubbles": ["primeira bolha", "segunda bolha"]}'
     )
     if request.feedback:
@@ -74,7 +103,8 @@ def build_messages(request: ComposeRequest) -> list[dict[str, str]]:
             "role": "system",
             "content": (
                 "Escreves mensagens de pos-venda por WhatsApp para clientes reais. "
-                "Tom humano, directo, sem cliches de marketing. Regras obrigatorias:\n- "
+                "Tom humano, directo, sem cliches de marketing. Quando houver um "
+                "manual da empresa, ele manda sobre o teu estilo. Regras obrigatorias:\n- "
                 + "\n- ".join(regras)
             ),
         },

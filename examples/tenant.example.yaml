@@ -13,7 +13,15 @@ business:
   min_business_days_between: 3
   recent_store_contact_days: 60
   max_messages_per_month: 4
-  require_approval: true
+  thread_active_hours: 24
+
+# Quanta liberdade o agente tem. 'approval' = um humano liberta; 'auto' = sai
+# sozinho, mas falha de linter nunca sai, ha limite diario e reclamacao pausa
+# o cliente. E decisao do cliente, nao do programador.
+autonomy:
+  mode: approval
+  max_messages_per_day: 40
+  review_rate: 0.0
 
 voice:
   language: pt-BR
@@ -25,6 +33,31 @@ voice:
   question_alone_last: true
   self_name: "Seu Nome"
   forbid_product_mention_on_first_contact: true
+
+# O manual da empresa. E o que faz o agente falar como ela e nao como um
+# modelo generico. Cada exemplo e uma mensagem completa: as linhas dentro do
+# exemplo sao as bolhas enviadas em sequencia.
+playbook:
+  company: "Loja Exemplo, duas unidades, atendimento em pt-BR"
+  products: ["produto A", "produto B", "servico C"]
+  dos:
+    - "tratar por voce"
+    - "perguntar antes de sugerir"
+    - "uma pergunta por mensagem"
+  donts:
+    - "falar de preco no primeiro contacto"
+    - "prometer prazo de entrega"
+  faq:
+    - "P: onde fica a loja? R: centro ou shopping"
+  milestones:
+    primeiro_giro:
+      guide: "lembrete de um cuidado simples com o produto"
+      examples:
+        - "Oi, Ana! Passando para lembrar de um cuidado simples com o produto.\nConsegue fazer isso esta semana?"
+    aniversario:
+      guide: "parabens so no dia, sem falar de produto"
+      examples:
+        - "Parabens, Ana!\nQue o novo ano traga dias tranquilos?"
 
 cadence:
   rules:

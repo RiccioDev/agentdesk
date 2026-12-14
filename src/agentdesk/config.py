@@ -82,6 +82,69 @@ class Rule:
             )
 
 
+_ESCALATE_PADRAO = (
+    "reclamacao",
+    "reclamação",
+    "reembolso",
+    "devolucao",
+    "devolução",
+    "procon",
+    "advogado",
+    "processo",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Autonomy:
+    """Quanta liberdade o agente tem. Decisao do cliente, nao do programador.
+
+    - `approval`: tudo passa por um humano antes de sair.
+    - `auto`: sai sozinho, com travões (falha de linter nunca sai, limite diario,
+      palavras de escalada pausam o cliente).
+
+    Ambas usam exactamente o mesmo motor: muda so quem carrega no botao.
+    """
+
+    mode: str = "approval"
+    max_messages_per_day: int = 40
+    escalate_keywords: tuple[str, ...] = _ESCALATE_PADRAO
+    review_rate: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class MilestoneGuide:
+    """O que a empresa quer dizer neste marco, com exemplos reais dela."""
+
+    guide: str = ""
+    examples: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Playbook:
+    """O que o agente sabe sobre ESTA empresa.
+
+    E o que substitui "treinar o bot": em vez de ajustar pesos de um modelo,
+    damos-lhe o contexto certo (o que a empresa vende, como fala, o que quer
+    dizer em cada marco e exemplos de mensagens que ela mesma aprovou).
+    """
+
+    company: str = ""
+    products: tuple[str, ...] = ()
+    dos: tuple[str, ...] = ()
+    donts: tuple[str, ...] = ()
+    faq: tuple[str, ...] = ()
+    milestones: dict[str, MilestoneGuide] = field(default_factory=dict)
+
+    def guide_for(self, kind: str) -> MilestoneGuide:
+        if kind in self.milestones:
+            return self.milestones[kind]
+        base = kind.split("_")[0]
+        for chave, guia in self.milestones.items():
+            if chave and (chave == base or kind.startswith(chave)):
+                return guia
+        return MilestoneGuide()
+
+
 @dataclass(frozen=True, slots=True)
 class ChannelConfig:
     type: str
@@ -104,6 +167,8 @@ class Config:
     channel: ChannelConfig
     crm: CRMConfig
     description: str = ""
+    autonomy: Autonomy = field(default_factory=Autonomy)
+    playbook: Playbook = field(default_factory=Playbook)
 
 
 def _expand(value: Any) -> Any:
@@ -142,6 +207,54 @@ def _rule(raw: dict[str, Any]) -> Rule:
         missing_after_days=int(raw.get("missing_after_days", 30)),
         missing_grace_days=int(raw.get("missing_grace_days", 30)),
         requires_first_contact=bool(raw.get("requires_first_contact", True)),
+    )
+
+
+def _autonomy(raw: dict[str, Any], business_raw: dict[str, Any]) -> Autonomy:
+    """Le a autonomia. Aceita a chave antiga business.require_approval."""
+    mode = raw.get("mode")
+    if mode is None:
+        legado = business_raw.get("require_approval")
+        mode = "approval" if legado is None or legado else "auto"
+    mode = str(mode).lower()
+    if mode not in ("approval", "auto"):
+        raise ConfigError(f"autonomy.mode invalido: {mode!r} (use 'approval' ou 'auto')")
+
+    review_rate = float(raw.get("review_rate", 0.0))
+    if not 0.0 <= review_rate <= 1.0:
+        raise ConfigError("autonomy.review_rate tem de estar entre 0 e 1")
+
+    limite = int(raw.get("max_messages_per_day", 40))
+    if limite < 1:
+        raise ConfigError("autonomy.max_messages_per_day tem de ser pelo menos 1")
+
+    return Autonomy(
+        mode=mode,
+        max_messages_per_day=limite,
+        escalate_keywords=tuple(raw.get("escalate_keywords") or _ESCALATE_PADRAO),
+        review_rate=review_rate,
+    )
+
+
+def _playbook(raw: dict[str, Any]) -> Playbook:
+    marcos: dict[str, MilestoneGuide] = {}
+    for kind, valor in (raw.get("milestones") or {}).items():
+        if isinstance(valor, str):
+            marcos[str(kind)] = MilestoneGuide(guide=valor)
+            continue
+        if not isinstance(valor, dict):
+            raise ConfigError(f"playbook.milestones.{kind} invalido")
+        marcos[str(kind)] = MilestoneGuide(
+            guide=str(valor.get("guide", "")),
+            examples=tuple(str(e) for e in (valor.get("examples") or ())),
+        )
+    return Playbook(
+        company=str(raw.get("company", "")),
+        products=tuple(str(p) for p in (raw.get("products") or ())),
+        dos=tuple(str(d) for d in (raw.get("dos") or ())),
+        donts=tuple(str(d) for d in (raw.get("donts") or ())),
+        faq=tuple(str(f) for f in (raw.get("faq") or ())),
+        milestones=marcos,
     )
 
 
@@ -199,6 +312,9 @@ def parse_config(data: dict[str, Any]) -> Config:
     if not crm_raw.get("type"):
         raise ConfigError("crm.type e obrigatorio")
 
+    autonomy = _autonomy(data.get("autonomy") or {}, business_raw)
+    playbook = _playbook(data.get("playbook") or {})
+
     return Config(
         tenant_id=str(tenant["id"]),
         tenant_name=str(tenant.get("name", tenant["id"])),
@@ -214,6 +330,8 @@ def parse_config(data: dict[str, Any]) -> Config:
             type=str(crm_raw["type"]),
             options={k: v for k, v in crm_raw.items() if k != "type"},
         ),
+        autonomy=autonomy,
+        playbook=playbook,
     )
 
 

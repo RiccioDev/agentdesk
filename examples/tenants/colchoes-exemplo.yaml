@@ -14,8 +14,12 @@ business:
   min_business_days_between: 3
   recent_store_contact_days: 60
   max_messages_per_month: 4
-  require_approval: true
   thread_active_hours: 24
+
+# Este cliente quer aprovar cada mensagem antes de sair.
+autonomy:
+  mode: approval
+  max_messages_per_day: 30
 
 voice:
   language: pt-BR
@@ -27,6 +31,35 @@ voice:
   question_alone_last: true
   self_name: "Joao"
   forbid_product_mention_on_first_contact: true
+
+playbook:
+  company: "Rede de colchoes com duas unidades, atendimento pos-venda em pt-BR"
+  products: ["colchoes", "boxes", "travesseiros", "jogos de lencois"]
+  dos:
+    - "tratar por voce"
+    - "uma pergunta so, na ultima bolha"
+    - "perguntar a loja preferida em vez de a assumir"
+  donts:
+    - "citar produto no primeiro contacto"
+    - "escrever o proprio nome"
+    - "prometer prazo de entrega"
+    - "convidar para a loja encerrada"
+  faq:
+    - "P: qual colchao para quem dorme de barriga para cima? R: os de latex, mais firmes"
+    - "P: onde fica a loja? R: centro ou shopping"
+  milestones:
+    primeiro_giro:
+      guide: "primeiro giro do colchao, 180 graus, nunca virar de cabeca para baixo"
+      examples:
+        - "Oi, Ana! Passando para lembrar do primeiro giro do colchao.\nConsegue virar ele esta semana?"
+    aniversario:
+      guide: "parabens apenas no dia, sem falar de produto"
+      examples:
+        - "Parabens, Ana!\nQue o novo ano traga noites tranquilas?"
+    dois_anos:
+      guide: "campanha de 20 por cento em jogos de lencois, exclusiva de quem completa dois anos"
+    tres_anos:
+      guide: "higienizacao de tecidos nobres: lavar menos, aspirador, pano humido, agua fria"
 
 cadence:
   rules:

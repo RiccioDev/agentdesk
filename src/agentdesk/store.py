@@ -11,7 +11,7 @@ import functools
 import json
 import sqlite3
 import threading
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -28,6 +28,8 @@ class Store(Protocol):
     def last_contact_at(self, contact_id: str) -> datetime | None: ...
     def last_inbound_at(self, contact_id: str) -> datetime | None: ...
     def sent_this_month(self, contact_id: str, year: int, month: int) -> int: ...
+    def sent_count_on(self, day: date) -> int: ...
+    def has_event(self, contact_id: str, kind: str) -> bool: ...
     def record_event(self, contact_id: str, kind: str, at: datetime, payload: dict) -> None: ...
     def events(self, contact_id: str | None = None) -> list[dict[str, Any]]: ...
 
@@ -91,6 +93,12 @@ class InMemoryStore:
             and s["at"].year == year
             and s["at"].month == month
         )
+
+    def sent_count_on(self, day: date) -> int:
+        return sum(1 for s in self._sends.values() if s["at"].date() == day)
+
+    def has_event(self, contact_id: str, kind: str) -> bool:
+        return any(e["contact_id"] == contact_id and e["kind"] == kind for e in self._events)
 
     def record_event(self, contact_id: str, kind: str, at: datetime, payload: dict) -> None:
         self._events.append(
@@ -275,6 +283,21 @@ class SqliteStore:
             (contact_id, f"{prefix}%"),
         ).fetchone()
         return int(row["n"]) if row else 0
+
+    @_locked
+    def sent_count_on(self, day: date) -> int:
+        row = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM sends WHERE sent_at LIKE ?", (f"{day.isoformat()}%",)
+        ).fetchone()
+        return int(row["n"]) if row else 0
+
+    @_locked
+    def has_event(self, contact_id: str, kind: str) -> bool:
+        row = self._conn.execute(
+            "SELECT 1 FROM events WHERE contact_id = ? AND kind = ? LIMIT 1",
+            (contact_id, kind),
+        ).fetchone()
+        return row is not None
 
     # -- eventos -----------------------------------------------------------
     @_locked

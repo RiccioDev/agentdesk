@@ -98,7 +98,6 @@ def cmd_demo(_args: argparse.Namespace) -> int:
         store=store,
         clock=lambda: agora,
     )
-    # Semente: o Diego ja recebeu o primeiro contacto ha 40 dias (opt-out depois disso).
     semente = Draft(
         id="semente",
         contact_id="4",
@@ -168,10 +167,56 @@ def cmd_demo(_args: argparse.Namespace) -> int:
         print(f"o marco enviado volta ao plano? {'sim' if volta else 'nao'}")
 
     print()
+    print("=" * 70)
+    print("5. MODO AUTONOMO: o mesmo motor, sem aprovacao")
+    print("=" * 70)
+    dados_auto = _demo_config()
+    dados_auto["autonomy"] = {"mode": "auto", "max_messages_per_day": 1}
+    config_auto = parse_config(dados_auto)
+    store_auto = InMemoryStore()
+    motor_auto = Engine(
+        config_auto,
+        crm=_demo_crm(hoje),
+        channel=EchoChannel(),
+        llm=FakeProvider(store_name="Loja Demo"),
+        store=store_auto,
+        clock=lambda: agora,
+    )
+    for resultado in motor_auto.run(today=hoje):
+        nome = resultado.item.contact.name
+        kind = resultado.item.milestone.kind
+        print(f"[{nome:<14}] {kind:<16} {resultado.estado}")
+    print()
+    print("em modo auto, cada rascunho nasce aprovado e sai sozinho; o limite")
+    print("diario e o linter continuam a travar. Nada disto mudou no motor.")
+
+    print()
     print(f"mensagens que o canal recebeu: {len(canal.sent)}")
     print(f"rascunhos no store: {len(store.list_drafts())} "
           f"({len(store.list_drafts(DraftStatus.SENT))} enviados)")
     print(f"eventos auditados: {len(store.events())}")
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    """Uma volta completa: planear, escrever e (se auto) enviar."""
+    from .factory import build_engine
+
+    config = load_config(args.config)
+    engine = build_engine(config)
+    resultados = engine.run(limit=args.limite)
+
+    print(f"tenant: {config.tenant_id} | autonomia: {config.autonomy.mode}")
+    if not resultados:
+        print("nenhum marco em janela")
+        return 0
+    for r in resultados:
+        print(f"[{r.item.contact.name:<22}] {r.item.milestone.kind:<18} {r.estado}")
+
+    enviados = sum(1 for r in resultados if r.result and r.result.ok)
+    pendentes = sum(1 for r in resultados if r.draft is not None and r.result is None)
+    bloqueados = len(resultados) - enviados - pendentes
+    print(f"\n{enviados} enviados, {pendentes} aguardam aprovacao, {bloqueados} bloqueados")
     return 0
 
 
@@ -239,6 +284,11 @@ def main(argv: list[str] | None = None) -> int:
     plan = sub.add_parser("plan", help="mostra o plano de hoje para um tenant")
     plan.add_argument("--config", required=True)
     plan.set_defaults(func=cmd_plan)
+
+    run_cmd = sub.add_parser("run", help="uma volta completa: planear, escrever e enviar")
+    run_cmd.add_argument("--config", required=True)
+    run_cmd.add_argument("--limite", type=int, default=None, help="maximo de clientes nesta volta")
+    run_cmd.set_defaults(func=cmd_run)
 
     lint_cmd = sub.add_parser("lint", help="verifica a voz de um texto (bolhas separadas por ---)")
     lint_cmd.add_argument("--config", required=True)

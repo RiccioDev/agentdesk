@@ -1,0 +1,113 @@
+# Cliente 2: clinica odontologica. Mesmo codigo, regras e tom diferentes.
+# Serve de prova de que o agentdesk e produto e nao um script para uma empresa.
+#
+# Diferencas em relacao ao cliente de colchoes:
+#   - a regua e clinica (pos-consulta em 7 dias, revisao em 6 meses, anual)
+#   - nao existe "giro" nem "2 anos de compra"
+#   - o agente e 100% autonomo: nao ha aprovacao humana no caminho
+#   - o canal e a API oficial
+
+tenant:
+  id: clinica-exemplo
+  name: "Clinica Sorriso"
+  description: "Pos-consulta odontologica, tres dentistas, atendimento em pt-BR"
+
+business:
+  timezone: America/Sao_Paulo
+  quiet_hours: [9, 19]
+  business_days_only: true
+  min_business_days_between: 2
+  recent_store_contact_days: 30
+  max_messages_per_month: 3
+  thread_active_hours: 48
+
+# Autonomia total, com travoes: falha de linter nao sai, 25 mensagens por dia
+# no maximo, e reclamacao pausa o cliente ate um humano resolver.
+autonomy:
+  mode: auto
+  max_messages_per_day: 25
+  review_rate: 0.1
+  escalate_keywords: ["reclamacao", "reclamação", "dor", "urgencia", "urgência", "processo"]
+
+voice:
+  language: pt-BR
+  max_bubbles: 3
+  max_chars_per_bubble: 350
+  max_emojis_per_bubble: 1
+  forbidden_chars: ["\u2014"]
+  forbidden_terms: ["preco", "preço", "desconto"]
+  question_alone_last: true
+  self_name: "Dra Ana"
+  forbid_product_mention_on_first_contact: true
+
+playbook:
+  company: "Clinica Sorriso, odontologia em Sao Paulo, foco em prevencao"
+  products: ["limpeza", "clareamento", "implante", "avaliacao"]
+  dos:
+    - "tratar por voce"
+    - "perguntar como esta a dor ou o desconforto antes de sugerir"
+    - "oferecer horario, nao preco"
+  donts:
+    - "falar de valores na mensagem"
+    - "prometer resultado clinico"
+    - "dar conselho medico por WhatsApp"
+  faq:
+    - "P: aceita convenio? R: sim, com lista propria; conferir na recepcao"
+    - "P: quanto tempo dura a limpeza? R: cerca de 40 minutos"
+  milestones:
+    pos_consulta:
+      guide: "saber como passou o pos-consulta, sem pedir nada em troca"
+      examples:
+        - "Oi, Ana! Passando para saber como foi a sua semana depois do atendimento.\nAinda sente algum incomodo?"
+    retorno_semestral:
+      guide: "lembrar a revisao semestral, oferecer dia e horario"
+      examples:
+        - "Oi, Ana! Ja faz seis meses desde a ultima limpeza.\nQuer que eu veja um horario esta semana?"
+    aniversario:
+      guide: "parabens no dia, sem falar de tratamento"
+      examples:
+        - "Parabens, Ana!\nDesejo um ano com muitos motivos para sorrir."
+
+cadence:
+  rules:
+    - kind: pos_consulta
+      label: "Pos-consulta (7 dias)"
+      after_days: 7
+      grace_days: 10
+      requires_first_contact: false
+    - kind: retorno_semestral
+      label: "Revisao semestral"
+      after_days: 180
+      grace_days: 30
+    - kind: retorno_anual
+      label: "Revisao anual"
+      after_days: 365
+      grace_days: 30
+    - kind: aniversario
+      label: "Aniversario"
+      birthday: true
+      grace_days: 1
+      missing_kind: pedir_aniversario
+      missing_after_days: 15
+      missing_grace_days: 60
+
+channel:
+  type: whatsapp_cloud
+  phone_number_id: ${WHATSAPP_PHONE_NUMBER_ID}
+  token: ${WHATSAPP_TOKEN}
+
+crm:
+  type: odoo
+  url: ${ODOO_URL}
+  db: ${ODOO_DB}
+  login: ${ODOO_LOGIN}
+  password: ${ODOO_PASSWORD}
+  contact_model: res.partner
+  purchase_model: sale.order
+  mapping:
+    id: id
+    name: name
+    phone: phone
+    birthday: birthday
+    sold_on: date_order
+    partner: partner_id
