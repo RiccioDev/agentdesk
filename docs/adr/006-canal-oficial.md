@@ -1,4 +1,4 @@
-# ADR 006 — Canal oficial em vez de automação de browser
+# ADR 006: Canal oficial em vez de automação de browser
 
 **Data:** 2026-12-14
 **Estado:** aceite

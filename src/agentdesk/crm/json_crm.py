@@ -86,7 +86,7 @@ class JsonCRM:
     # -- escrita -----------------------------------------------------------
     def _escrever_nota(self, texto: str) -> None:
         with self.notas_path.open("a", encoding="utf-8") as ficheiro:
-            ficheiro.write(f"- {date.today().isoformat()} — {texto}\n")
+            ficheiro.write(f"- {date.today().isoformat()}: {texto}\n")
 
     def log_sent(
         self, *, contact: Contact, milestone: Milestone, draft: Draft, at: datetime

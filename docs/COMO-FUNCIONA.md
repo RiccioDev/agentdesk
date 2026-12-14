@@ -3,7 +3,7 @@
 Documento para quem vai operar e defender o sistema. Cada etapa tem: o que acontece,
 o ficheiro que o faz e a pergunta que é justo saber responder.
 
-## Etapa 1 — Um cliente é configuração
+## Etapa 1: Um cliente é configuração
 
 **O que acontece.** Lê-se `tenants/<cliente>.yaml`, expandem-se as variáveis de
 ambiente, validam-se os valores. Se uma regra não tiver origem de data, o programa
@@ -19,7 +19,7 @@ já ter enviado mensagens.
 o repositório é público e um ficheiro versionado com token é um incidente, não um
 descuido.)
 
-## Etapa 2 — Quem deve receber o quê, e quando
+## Etapa 2: Quem deve receber o quê, e quando
 
 **O que acontece.** Para cada cliente, para cada compra, calculam-se os marcos. Um
 marco só entra se a data dele está dentro de uma janela: nem cedo demais
@@ -32,9 +32,9 @@ compra, de um aniversário, ou o marco não existe. Isso elimina a categoria de 
 "datas inventadas".
 
 **Saber responder.** Um cliente comprou em 29 de fevereiro de 2024. Quando é o marco
-de 1 ano? (28 de fevereiro de 2025 — `add_years` trata do caso.)
+de 1 ano? (28 de fevereiro de 2025: `add_years` trata do caso.)
 
-## Etapa 3 — Pode sair agora?
+## Etapa 3: Pode sair agora?
 
 **O que acontece.** A política recebe factos e devolve uma decisão com motivo. Se
 não pode, devolve também a data em que pode.
@@ -48,10 +48,10 @@ cadência de dias úteis → horário local do cliente.
 Porque é que na sexta sai e no sábado não? (Porque sexta é o terceiro dia útil; sábado
 está fora da janela e volta a segunda.)
 
-## Etapa 4 — Escrever com a voz da empresa
+## Etapa 4: Escrever com a voz da empresa
 
 **O que acontece.** O LLM recebe contexto (nome, loja, produto, marco, regras de voz)
-**e o playbook do tenant** — empresa, produtos, o que fazer e não fazer, FAQ,
+**e o playbook do tenant**: empresa, produtos, o que fazer e não fazer, FAQ,
 orientação do marco e exemplos de mensagens reais. Devolve bolhas. O linter
 verifica-as. Violação → nova tentativa com o motivo. Segunda falha → rascunho
 marcado para revisão.
@@ -67,7 +67,7 @@ que se pode mostrar a um cliente.)
 resultado é o contexto e os exemplos da empresa, não os pesos do modelo. Fine-tuning
 obrigaria a um modelo por cliente e a semanas de espera para mudar o tom.)
 
-## Etapa 5 — Um humano liberta, ou não
+## Etapa 5: Um humano liberta, ou não
 
 **O que acontece.** Depende de `autonomy.mode`:
 
@@ -82,7 +82,7 @@ automática), `engine.run`.
 travões que não se configuram: linter, limite diário e palavra de escalada. O
 cliente escolhe a autonomia, não os travões.)
 
-## Etapa 6 — Enviar sem duplicar
+## Etapa 6: Enviar sem duplicar
 
 **O que acontece.** Antes de enviar: verifica estado, verifica se a chave do marco já
 foi enviada, volta a verificar a política, envia bolha a bolha. Depois: grava o envio,
@@ -94,7 +94,7 @@ marca o rascunho, deixa nota no CRM, regista o evento.
 rascunho fica `failed` com a bolha que falhou registada; o cliente recebeu meia
 mensagem e há um evento para alguém tratar. É feio, mas é visível.)
 
-## Etapa 7 — Auditoria
+## Etapa 7: Auditoria
 
 **O que acontece.** Todos os factos relevantes ficam em `events`: rascunho, aprovação,
 envio, falha, entrada do cliente, opt-out.
@@ -126,7 +126,7 @@ curl localhost:8000/drafts?status=pending
 | Termo | Significado preciso neste projecto |
 |---|---|
 | **marco** | um evento da jornada do cliente, com data e tipo (`dois_anos`, `aniversario`) |
-| **chave do marco** | `contacto:kind:data` — identidade que impede duplicação |
+| **chave do marco** | `contacto:kind:data`: identidade que impede duplicação |
 | **rascunho** | mensagem proposta, ainda não enviada, com estado próprio |
 | **política** | função que decide se pode sair agora |
 | **linter de voz** | verificações de estilo que rejeitam mensagens |

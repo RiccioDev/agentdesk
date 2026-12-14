@@ -30,8 +30,8 @@ Tempo de resposta esperado: 30 a 40 minutos. Nada aqui é técnico.
 ## 4. Quem liberta as mensagens
 
 - Escolher uma:
-  - [ ] **Aprovadas** — alguém lê e aprova antes de sair (recomendado no início)
-  - [ ] **Automáticas** — o agente envia sozinho, com travas
+  - [ ] **Aprovadas**: alguém lê e aprova antes de sair (recomendado no início)
+  - [ ] **Automáticas**: o agente envia sozinho, com travas
 - Quem aprova, se for o primeiro caso?
 - Limite de mensagens por dia, no caso automático:
 

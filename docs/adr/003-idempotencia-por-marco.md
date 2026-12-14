@@ -1,4 +1,4 @@
-# ADR 003 — Idempotência por chave de marco
+# ADR 003: Idempotência por chave de marco
 
 **Data:** 2026-12-14
 **Estado:** aceite

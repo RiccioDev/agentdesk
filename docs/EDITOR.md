@@ -13,7 +13,7 @@ AGENTDESK_EDITOR_TOKEN=uma-frase-longa agentdesk serve --config tenants/cliente.
 Depois: `http://localhost:8000/api/`
 
 O token é pedido na página no primeiro acesso e fica guardado na sessão do browser.
-Sem `AGENTDESK_EDITOR_TOKEN`, o editor funciona em modo aberto — só aceitável em
+Sem `AGENTDESK_EDITOR_TOKEN`, o editor funciona em modo aberto: só aceitável em
 `localhost`. Em produção: token obrigatório **e** o serviço atrás do proxy/VPN do
 cliente, nunca exposto à internet sem TLS.
 
@@ -62,7 +62,7 @@ data/cliente.sqlite              <- histórico de rascunhos, envios e eventos
 
 É esta fronteira que sustenta o modelo comercial: o cliente paga a configuração
 inicial, e o que ele pode mudar sozinho é exactamente o que não parte o sistema.
-Mudança estrutural é trabalho pago — e agora é fácil de justificar, porque a página
+Mudança estrutural é trabalho pago, e agora é fácil de justificar, porque a página
 mostra que já tem controlo sobre o resto.
 
 ## Pré-visualizar
@@ -76,7 +76,7 @@ retorno_semestral: 6 · aniversario: 3.
 ```
 
 É o que permite dizer ao cliente "esta alteração muda o volume de mensagens" antes
-de gravar — e o que evita sustos.
+de gravar, e o que evita sustos.
 
 ## Ficheiro gerado, na prática
 
@@ -110,4 +110,4 @@ explicam cada regra.
 - Sem histórico de alterações na página (o ficheiro e o `git` do lado técnico são o
   histórico).
 - Sem autenticação de utilizadores: um token por instalação. Quando houver mais de
-  uma pessoa a editar, entra login — não antes.
+  uma pessoa a editar, entra login: não antes.

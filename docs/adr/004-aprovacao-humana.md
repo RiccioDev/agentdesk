@@ -1,4 +1,4 @@
-# ADR 004 — Aprovação humana por omissão
+# ADR 004: Aprovação humana por omissão
 
 **Data:** 2026-12-14
 **Estado:** aceite

@@ -87,7 +87,7 @@ Cinco decisões de arquitectura que valem por todo o projecto:
 ## Duas coisas que ninguém espera num agente de mensagens
 
 **O manual da empresa (`playbook`).** Não se treina o bot ajustando pesos de um
-modelo: entrega-se-lhe o contexto certo — o que a empresa vende, o que quer dizer em
+modelo: entrega-se-lhe o contexto certo: o que a empresa vende, o que quer dizer em
 cada marco, o que nunca deve dizer e **exemplos de mensagens que ela já aprovou**. O
 modelo imita exemplos reais muito melhor do que segue adjectivos. Mudar o tom do
 cliente é editar um ficheiro, não treinar outro modelo.
@@ -116,7 +116,7 @@ O agente serve uma página de configuração (`/api/`) com **lista fechada** de 
 - manual da empresa e exemplos por momento.
 
 Tudo passa pelo mesmo validador do programador, e as alterações vão para
-`tenant.overrides.yaml` — a configuração base nunca é reescrita, e apagar o ficheiro
+`tenant.overrides.yaml`: a configuração base nunca é reescrita, e apagar o ficheiro
 repõe tudo. Path fora da lista é recusado, valor inválido é recusado. Antes de gravar,
 dá para pré-visualizar quantas mensagens o plano mudaria. Detalhe:
 [`docs/EDITOR.md`](docs/EDITOR.md).
@@ -173,7 +173,7 @@ python -m agentdesk new-tenant --id clinica-sorriso --nome "Clinica Sorriso" --f
    (os marcos que interessam ao negócio), `playbook` (o manual da empresa, com
    exemplos reais) e `autonomy` (aprovar ou automático). Referência de todas as
    chaves, com tipos e valores por omissão: [`docs/CONFIGURACAO.md`](docs/CONFIGURACAO.md).
-3. Exportar os segredos no ambiente — nunca no ficheiro:
+3. Exportar os segredos no ambiente, nunca no ficheiro:
 
 ```bash
 export WHATSAPP_PHONE_NUMBER_ID=...

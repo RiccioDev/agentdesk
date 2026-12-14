@@ -3,7 +3,7 @@
 Do questionário à primeira mensagem enviada. Tempo realista: **3 a 4 horas de
 trabalho teu**, mais o tempo que o cliente demorar a dar os acessos.
 
-## Passo 0 — O questionário (30 min com o cliente)
+## Passo 0: O questionário (30 min com o cliente)
 
 Enviar [`questionario-onboarding.md`](questionario-onboarding.md). As respostas
 alimentam diretamente o YAML: secção 1 e 2 → `tenant` e `crm`; 3 → `business`;
@@ -13,7 +13,7 @@ alimentam diretamente o YAML: secção 1 e 2 → `tenant` e `crm`; 3 → `busine
 Se o cliente não devolver a secção 7 (exemplos reais), não se avança: sem exemplos o
 agente escreve genérico e a primeira semana é só revisão.
 
-## Passo 1 — Criar o tenant
+## Passo 1: Criar o tenant
 
 ```bash
 python -m agentdesk new-tenant --id clinica-sorriso --nome "Clinica Sorriso" --fuso America/Sao_Paulo
@@ -23,16 +23,16 @@ Cria `tenants/clinica-sorriso.yaml` a partir do modelo vazio, com comentários, 
 **já validado**. Recusa id inválido e recusa substituir ficheiro existente sem
 `--forcar`.
 
-## Passo 2 — Preencher o YAML
+## Passo 2: Preencher o YAML
 
 Ordem que funciona:
 
 1. `business` (horário, fuso, intervalo mínimo, limite mensal);
-2. `cadence.rules` (os momentos da secção 6 do questionário — um por linha, com
+2. `cadence.rules` (os momentos da secção 6 do questionário: um por linha, com
    `after_days`, `after_years`, `birthday` ou `on_month_day`);
 3. `voice` (o que nunca dizer, nome a evitar, bolhas, emojis);
 4. `playbook` (empresa, produtos, `dos`, `donts`, FAQ e **exemplos por momento**);
-5. `autonomy` (começar em `approval` — sempre);
+5. `autonomy` (começar em `approval`, sempre);
 6. `crm` (mapeamento de campos) e `channel` (tipo de envio).
 
 Validar a cada alteração:
@@ -41,7 +41,7 @@ Validar a cada alteração:
 python -m agentdesk validate --config tenants/clinica-sorriso.yaml
 ```
 
-## Passo 3 — Variáveis de ambiente
+## Passo 3: Variáveis de ambiente
 
 ```bash
 export WHATSAPP_PHONE_NUMBER_ID=...
@@ -54,7 +54,7 @@ export AGENTDESK_LLM_API_KEY=...        # opcional; sem ela usa o FakeProvider
 
 Segredos **nunca** no YAML nem no repositório. Uma chave por instalação.
 
-## Passo 4 — Relatório de prontidão
+## Passo 4: Relatório de prontidão
 
 ```bash
 python -m agentdesk onboard --config tenants/clinica-sorriso.yaml
@@ -92,23 +92,23 @@ O que cada linha significa:
 |---|---|
 | `configuracao` | o YAML tem erro: a mensagem diz linha e motivo |
 | `crm` | credenciais erradas, url errada ou o utilizador do Odoo não tem acesso |
-| `canal` | token em falta, ou (em WhatsApp) `WHATSAPP_VERIFY_TOKEN`/`APP_SECRET` sem definir — webhook fica sem proteção |
+| `canal` | token em falta, ou (em WhatsApp) `WHATSAPP_VERIFY_TOKEN`/`APP_SECRET` sem definir: webhook fica sem proteção |
 | `estado` | não consegue escrever em `data/` (permissões) |
 | `plano` | o CRM responde mas o plano falha (mapeamento de campos errado) |
 
 `[aviso]` não impede ligar: diz o que vai sair pior enquanto não for resolvido.
 
-## Passo 5 — Ensaio a seco
+## Passo 5: Ensaio a seco
 
 ```bash
 python -m agentdesk plan --config tenants/clinica-sorriso.yaml     # o que vence hoje
 python -m agentdesk run  --config tenants/clinica-sorriso.yaml --limite 3
 ```
 
-Em `approval`, `run` para nos rascunhos — não envia nada. É aqui que se lê o texto
+Em `approval`, `run` para nos rascunhos: não envia nada. É aqui que se lê o texto
 com os olhos do cliente e se ajustam exemplos.
 
-## Passo 6 — Teste real com o telefone do responsável
+## Passo 6: Teste real com o telefone do responsável
 
 1. Criar um contacto no CRM com o número do responsável e uma compra com data que
    faça um marco vencer.
@@ -118,7 +118,7 @@ com os olhos do cliente e se ajustam exemplos.
 
 Se uma das três faltar, não está pronto para clientes reais.
 
-## Passo 7 — Subir o serviço
+## Passo 7: Subir o serviço
 
 ```bash
 AGENTDESK_EDITOR_TOKEN=uma-frase-longa python -m agentdesk serve --config tenants/clinica-sorriso.yaml --port 8000
@@ -130,11 +130,11 @@ AGENTDESK_EDITOR_TOKEN=uma-frase-longa python -m agentdesk serve --config tenant
 - Ciclo diário: agendar `agentdesk run --config ...` (cron/Tarefa Agendada) uma vez
   por dia dentro da janela de atendimento.
 
-## Passo 8 — Primeira semana
+## Passo 8: Primeira semana
 
 - **Dias 1 a 7:** modo `approval`, com o cliente a aprovar. Serve para calibrar
   exemplos e apanhar surpresas de cadência.
-- **Fim da semana 1:** revisão conjunta — o que soou estranho, o que o cliente mudou.
+- **Fim da semana 1:** revisão conjunta: o que soou estranho, o que o cliente mudou.
 - **Depois:** mudar para `auto` (palavra no YAML ou no editor) com `review_rate`
   0.1, e combinar o relatório diário.
 
@@ -148,7 +148,7 @@ AGENTDESK_EDITOR_TOKEN=uma-frase-longa python -m agentdesk serve --config tenant
 
 ## O que fica combinado por escrito
 
-- **Setup:** configuração inicial (YAML, playbook, ligações, teste) — valor fixo.
+- **Setup:** configuração inicial (YAML, playbook, ligações, teste): valor fixo.
 - **Mensalidade:** alojamento e acompanhamento, com N alterações por mês.
 - **Fora da mensalidade:** novos marcos, nova integração, mudança de canal.
 - **Do lado do cliente:** acessos ao CRM, conta WhatsApp Business e chave de LLM

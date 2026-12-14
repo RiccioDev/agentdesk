@@ -16,7 +16,7 @@ python -m agentdesk plan --config tenants/<cliente>.yaml
 ```
 
 Isto lê o CRM e mostra: cliente, marco, data e decisão. Não envia nada. Se as datas
-estiverem erradas, é aqui que se vê — não no telefone do cliente.
+estiverem erradas, é aqui que se vê: não no telefone do cliente.
 
 ## 3. Webhook do WhatsApp
 
@@ -35,7 +35,7 @@ python -m agentdesk serve --config tenants/<cliente>.yaml --port 8000
 ```
 
 A assinatura `X-Hub-Signature-256` é verificada com `WHATSAPP_APP_SECRET`. Sem esse
-valor definido, o webhook aceita qualquer pedido — em produção é obrigatório.
+valor definido, o webhook aceita qualquer pedido: em produção é obrigatório.
 
 ## 4. Ciclo diário
 
@@ -48,7 +48,7 @@ valor definido, o webhook aceita qualquer pedido — em produção é obrigatór
 | fim do dia | relatório de bloqueios | `GET /drafts?status=pending` |
 
 O `send` volta a verificar horário e cadência. Um rascunho aprovado às 19h fica
-bloqueado até à manhã seguinte — por desenho.
+bloqueado até à manhã seguinte: por desenho.
 
 ## 5. Um envio de teste, com segurança
 
@@ -99,7 +99,7 @@ curl -s -X POST https://<crm>/jsonrpc -H 'Content-Type: application/json' \
    Se `sale.order` não existir, a venda está noutro modelo.
 
 3. **Que campos tem o modelo certo?** `search_read` com `limit: 1` e sem `fields`
-   devolve todos os campos do registo — é a forma mais rápida de descobrir se há
+   devolve todos os campos do registo: é a forma mais rápida de descobrir se há
    aniversário, telefone, produto e data de venda.
 
 Dois formatos aparecem na prática:
@@ -114,7 +114,7 @@ não há parceiro ligado: o YAML fica `contact_model: crm.lead`, `purchase_model
 crm.lead` e `mapping.partner: id`.
 
 Antes de ligar um cliente com base grande, correr `agentdesk plan --limite-clientes
-50` — evita ler 90 mil registos para testar.
+50`: evita ler 90 mil registos para testar.
 
 ## 10. Segredos
 

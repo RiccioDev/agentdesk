@@ -1,4 +1,4 @@
-# ADR 007 — Autonomia é configuração, não código
+# ADR 007: Autonomia é configuração, não código
 
 **Data:** 2026-12-14
 **Estado:** aceite

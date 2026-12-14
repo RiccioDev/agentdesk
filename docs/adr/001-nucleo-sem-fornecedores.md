@@ -1,4 +1,4 @@
-# ADR 001 — O núcleo não conhece fornecedores
+# ADR 001: O núcleo não conhece fornecedores
 
 **Data:** 2026-12-14
 **Estado:** aceite
@@ -17,10 +17,10 @@ ficheiros.
 não sabem o que é um `jsonrpc` e não conhecem nomes de modelos do CRM. Falam com
 quatro protocolos:
 
-- `CRM` — clientes, compras, notas, opt-out
-- `Channel` — enviar texto
-- `LLMProvider` — compor bolhas
-- `Store` — rascunhos, envios, eventos
+- `CRM`: clientes, compras, notas, opt-out
+- `Channel`: enviar texto
+- `LLMProvider`: compor bolhas
+- `Store`: rascunhos, envios, eventos
 
 `factory.py` é o único sítio que escolhe implementações, e escolhe-as pelo YAML.
 

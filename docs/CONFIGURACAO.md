@@ -145,7 +145,7 @@ version = "0.1.0"
 ```
 
 `[project]` abre uma tabela: tudo o que vem depois pertence a ela, até à próxima
-secção. Não há indentação a valer — ao contrário do YAML.
+secção. Não há indentação a valer: ao contrário do YAML.
 
 ### 2. Aspas são obrigatórias em texto
 
@@ -208,7 +208,7 @@ O conteúdo é idêntico. Muda a forma de escrever.
 `agentdesk validate --config tenants/cliente.yaml` imprime o que o programa
 entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio.
 
-### `tenant` — obrigatório
+### `tenant`: obrigatório
 
 | Chave | Tipo | Efeito |
 |---|---|---|
@@ -216,7 +216,7 @@ entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio
 | `name` | texto | nome apresentável, usado quando não há nome de loja |
 | `description` | texto | livre, documentação |
 
-### `business` — quando e a que ritmo
+### `business`: quando e a que ritmo
 
 | Chave | Tipo | Por omissão | Efeito |
 |---|---|---|---|
@@ -228,7 +228,7 @@ entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio
 | `max_messages_per_month` | número | `4` | tecto por cliente |
 | `thread_active_hours` | número | `24` | se o cliente respondeu há menos disto, a cadência não trava |
 
-### `autonomy` — quanta liberdade
+### `autonomy`: quanta liberdade
 
 | Chave | Tipo | Por omissão | Efeito |
 |---|---|---|---|
@@ -237,7 +237,7 @@ entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio
 | `review_rate` | `0` a `1` | `0.0` | fracção dos envios automáticos que fica para revisão |
 | `escalate_keywords` | lista | reclamação, reembolso, advogado... | palavra do cliente que pausa aquele cliente |
 
-### `voice` — como a empresa escreve
+### `voice`: como a empresa escreve
 
 | Chave | Tipo | Por omissão | Efeito |
 |---|---|---|---|
@@ -251,7 +251,7 @@ entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio
 | `self_name` | texto | ausente | nome que nunca deve ser escrito |
 | `forbid_product_mention_on_first_contact` | booleano | `false` | produto só depois do primeiro contacto |
 
-### `playbook` — o manual da empresa
+### `playbook`: o manual da empresa
 
 | Chave | Tipo | Efeito |
 |---|---|---|
@@ -262,7 +262,7 @@ entendeu. Se algo estiver errado, diz a linha e o motivo antes de qualquer envio
 | `milestones.<tipo>.guide` | texto | o que dizer naquele marco |
 | `milestones.<tipo>.examples` | lista | mensagens reais já aprovadas; cada linha do exemplo é uma bolha |
 
-### `cadence.rules` — os marcos
+### `cadence.rules`: os marcos
 
 Cada regra tem de ter **exactamente uma** origem de data:
 
@@ -319,4 +319,4 @@ python -m agentdesk validate --config tenants/treino.yaml
 No TOML, o exercício é o `pyproject.toml`: mudar `version` para `0.1.1`, reinstalar
 com `uv pip install -e ".[dev]"` e confirmar com
 `python -c "import agentdesk; print(agentdesk.__version__)"`. A versão do programa
-vem desse ficheiro — mudar num sítio só, como deve ser.
+vem desse ficheiro: mudar num sítio só, como deve ser.

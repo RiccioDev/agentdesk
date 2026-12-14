@@ -1,4 +1,4 @@
-# ADR 002 — A política é uma função pura
+# ADR 002: A política é uma função pura
 
 **Data:** 2026-12-14
 **Estado:** aceite

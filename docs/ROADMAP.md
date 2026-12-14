@@ -24,7 +24,7 @@ Um produto que já pode ser instalado num cliente novo:
 
 | Fora do âmbito | Porquê |
 |---|---|
-| Interface web | Existe a página de configuração do cliente. Um painel multi-cliente (vários tenants, utilizadores, faturação) é outro produto — próximo passo, com âmbito próprio. |
+| Interface web | Existe a página de configuração do cliente. Um painel multi-cliente (vários tenants, utilizadores, faturação) é outro produto: próximo passo, com âmbito próprio. |
 | Multi-tenant num processo | Um processo por cliente é mais simples, mais seguro e mais fácil de facturar. |
 | Templates aprovados pela Meta | Texto livre cobre a janela de 24h. Templates exigem processo de aprovação e outra modelação. |
 | Envio automático sem linter | `auto` existe, mas mensagem com violação de voz nunca sai sozinha. |
@@ -36,7 +36,7 @@ Um produto que já pode ser instalado num cliente novo:
 ## Próximos passos, por ordem de valor
 
 1. **Relatório diário** para o gestor: o que venceu, o que saiu, o que ficou bloqueado
-   e porquê. Sai do `events` que já existe — e é o que um cliente em `auto` precisa
+   e porquê. Sai do `events` que já existe, e é o que um cliente em `auto` precisa
    para confiar no agente.
 2. **Edição por linguagem natural no editor**: "quero falar com os clientes 30 dias
    depois da compra" → alteração proposta, validada e mostrada em diff antes de

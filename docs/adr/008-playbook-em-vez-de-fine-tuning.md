@@ -1,4 +1,4 @@
-# ADR 008 — Playbook em vez de fine-tuning
+# ADR 008: Playbook em vez de fine-tuning
 
 **Data:** 2026-12-14
 **Estado:** aceite
@@ -18,10 +18,10 @@ serviço de automação vendido a pequenas empresas não sobrevive a esse ciclo.
 
 Um `playbook` por tenant, em YAML, com:
 
-- `company`, `products`, `faq` — o contexto do negócio;
-- `dos` e `donts` — regras explícitas, legíveis pelo cliente;
-- `milestones.<kind>.guide` — o que dizer em cada marco;
-- `milestones.<kind>.examples` — mensagens reais já aprovadas pela empresa.
+- `company`, `products`, `faq`: o contexto do negócio;
+- `dos` e `donts`: regras explícitas, legíveis pelo cliente;
+- `milestones.<kind>.guide`: o que dizer em cada marco;
+- `milestones.<kind>.examples`: mensagens reais já aprovadas pela empresa.
 
 Estes blocos entram no prompt (`_blocos_da_empresa`) e os exemplos servem de
 few-shot. O linter e o `voice` continuam a ser a verificação final.
@@ -33,5 +33,5 @@ few-shot. O linter e o `voice` continuam a ser a verificação final.
 - Trocar de modelo (OpenAI → Groq → local) não perde o conhecimento da empresa.
 - Custo aceite: exemplos de má qualidade produzem imitações de má qualidade. Por
   isso o playbook é matéria de onboarding, não um campo opcional.
-- Fine-tuning fica em aberto para quando houver volume que o justifique — como
+- Fine-tuning fica em aberto para quando houver volume que o justifique: como
   camada adicional, nunca como substituto do playbook.

@@ -1,4 +1,4 @@
-# ADR 005 — A voz é um linter, não um prompt
+# ADR 005: A voz é um linter, não um prompt
 
 **Data:** 2026-12-14
 **Estado:** aceite

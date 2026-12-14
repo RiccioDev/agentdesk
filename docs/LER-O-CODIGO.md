@@ -28,7 +28,7 @@ O núcleo tem 5 ficheiros e responde a 5 perguntas:
 
 ---
 
-## Passagem 1 — o fluxo (`engine.py`)
+## Passagem 1: o fluxo (`engine.py`)
 
 **Ler, por esta ordem, quatro métodos:**
 
@@ -64,7 +64,7 @@ pode ter respondido, o horário pode ter fechado.)*
 
 ---
 
-## Passagem 2 — as regras (`cadence.py`, `policy.py`)
+## Passagem 2: as regras (`cadence.py`, `policy.py`)
 
 **`cadence.py`** tem uma função que importa: `milestones_for(contact, purchases, rules, today)`.
 Entra contacto + compras + regras + data; sai lista de `Milestone`. Nada é calculado a
@@ -103,7 +103,7 @@ decide quando as chamar.)*
 
 ---
 
-## Passagem 3 — a voz (`style.py`)
+## Passagem 3: a voz (`style.py`)
 
 Um linter: recebe bolhas e a configuração de voz, devolve lista de `Violation`. Cada
 violação tem um `code` estável (`forbidden_char`, `question_not_last`, `self_name`,
@@ -133,7 +133,7 @@ humana. Corrigir automático esconde o problema.)*
 
 ---
 
-## Passagem 4 — a memória (`store.py`, `models.py`)
+## Passagem 4: a memória (`store.py`, `models.py`)
 
 Três tabelas no SQLite: `drafts` (texto e estado), `sends` (o que já saiu),
 `events` (tudo o que aconteceu, para auditoria).
@@ -145,7 +145,7 @@ Três tabelas no SQLite: `drafts` (texto e estado), `sends` (o que já saiu),
 f"{self.contact_id}:{self.kind}:{self.due_on.isoformat()}"
 ```
 
-Essa string é a identidade do evento — é o que impede o mesmo marco de sair duas vezes.
+Essa string é a identidade do evento: é o que impede o mesmo marco de sair duas vezes.
 
 **Ver a funcionar** (depois de `agentdesk run`):
 
@@ -164,10 +164,10 @@ print("chaves de envio:", c.execute("select milestone_key from sends").fetchall(
 
 ---
 
-## Passagem 5 — a configuração (`config.py`, `editable.py`)
+## Passagem 5: a configuração (`config.py`, `editable.py`)
 
 `config.py` lê o YAML, expande `${VAR}`, e constrói dataclasses (`Business`, `Voice`,
-`Rule`, `Autonomy`, `Playbook`). Valida tudo ao carregar — linha, coluna e dica.
+`Rule`, `Autonomy`, `Playbook`). Valida tudo ao carregar: linha, coluna e dica.
 
 `editable.py` é a lista fechada do que o cliente pode mudar, com limites por campo, e
 as funções que juntam a configuração base com o ficheiro de alterações do cliente.

@@ -37,7 +37,7 @@ Três grupos de decisão, todos no YAML:
 | `cadence.rules` | que marcos interessam ao negócio | 90 dias, aniversário, 2, 3 e 5 anos |
 
 `${VAR}` no YAML é substituído pelo ambiente. Segredo nunca entra em ficheiro
-versionado — é a diferença entre um repositório público e um incidente.
+versionado: é a diferença entre um repositório público e um incidente.
 
 A validação acontece **ao carregar**: regra sem origem de data, regras duplicadas,
 horário invertido (`[18, 8]`) falham antes de qualquer mensagem existir.
@@ -60,18 +60,18 @@ não é um estado na base de dados: é a identidade do evento.
 
 Função pura: `(contacto, compras, regras, hoje) → lista de marcos`.
 
-- `after_days` — conta a partir da venda (o giro de 90 dias).
-- `after_years` — aniversário da compra; 29 de fevereiro cai a 28 nos anos comuns.
-- `birthday` — próximo aniversário do cliente; se a data não existe, gera o marco
+- `after_days`: conta a partir da venda (o giro de 90 dias).
+- `after_years`: aniversário da compra; 29 de fevereiro cai a 28 nos anos comuns.
+- `birthday`: próximo aniversário do cliente; se a data não existe, gera o marco
   `pedir_aniversario` (o contacto seguinte serve para perguntar).
-- `on_month_day` — data fixa do calendário (campanha de verão, Natal).
+- `on_month_day`: data fixa do calendário (campanha de verão, Natal).
 
 Duas travas por regra:
 
-- `grace_days` — quanto tempo depois o marco ainda vale. Passou, perdeu-se. Não se
+- `grace_days`: quanto tempo depois o marco ainda vale. Passou, perdeu-se. Não se
   inventa um marco retroativo: um cliente que comprou há três anos não recebe
   "parabéns pelo primeiro ano".
-- `lead_days` — quantos dias antes passa a aparecer no plano.
+- `lead_days`: quantos dias antes passa a aparecer no plano.
 
 `requires_first_contact` distingue "primeiro contacto" (pode acontecer sem histórico)
 de "giro/2 anos" (só faz sentido depois de já haver conversa).
@@ -86,12 +86,12 @@ Decision(allowed=False, reason="cadencia de 3 dias uteis", deferred_until=date(2
 
 Cinco travas, por esta ordem:
 
-1. **opt-out** — o cliente pediu para sair. Vence tudo.
-2. **loja falou há pouco** — pós-venda feito pela loja nos últimos N dias. Não se
+1. **opt-out**: o cliente pediu para sair. Vence tudo.
+2. **loja falou há pouco**: pós-venda feito pela loja nos últimos N dias. Não se
    atropela o trabalho de um colega.
-3. **limite mensal** — ninguém recebe cinco mensagens num mês.
-4. **cadência** — mínimo de dias úteis entre contactos. Sábado e domingo não contam.
-5. **janela de atendimento** — horário comercial no fuso do cliente, não no do
+3. **limite mensal**: ninguém recebe cinco mensagens num mês.
+4. **cadência**: mínimo de dias úteis entre contactos. Sábado e domingo não contam.
+5. **janela de atendimento**: horário comercial no fuso do cliente, não no do
    servidor.
 
 `deferred_until` é o que transforma "não pode" em "não pode ainda". Um plano que corre
@@ -117,7 +117,7 @@ perfeitamente escrita e mesmo assim estar errada para aquele negócio.
 
 O linter não corrige: **rejeita e devolve o motivo**. O motor dá esse motivo ao LLM
 como feedback e pede outra versão. Se à segunda não passar, o rascunho fica com as
-violações anotadas para revisão humana — nunca sai por ser "quase".
+violações anotadas para revisão humana: nunca sai por ser "quase".
 
 ## 6. Motor (`engine.py`)
 
@@ -160,16 +160,16 @@ Todos os protocolos estão em `crm/base.py`, `channels/base.py`, `llm/base.py`,
 `store.py`. Os adaptadores são a única parte que conhece HTTP, JSON-RPC ou um
 processo externo.
 
-- **Odoo** (`crm/odoo.py`) — `/jsonrpc`, `execute_kw`. Autentica uma vez, reaproveita
+- **Odoo** (`crm/odoo.py`): `/jsonrpc`, `execute_kw`. Autentica uma vez, reaproveita
   o `uid`, reautentica se a sessão expirar. O mapeamento de campos é configuração,
   porque cada instalação de Odoo nomeia os campos à sua maneira.
-- **WhatsApp Cloud API** (`channels/whatsapp_cloud.py`) — envio de texto e
+- **WhatsApp Cloud API** (`channels/whatsapp_cloud.py`): envio de texto e
   verificação da assinatura `X-Hub-Signature-256` do webhook (HMAC SHA-256). Sem
   essa verificação, qualquer pessoa forja uma mensagem de cliente.
-- **Canal legado** (`channels/legacy_command.py`) — para clientes sem API de envio.
+- **Canal legado** (`channels/legacy_command.py`): para clientes sem API de envio.
   Delega num comando externo com um contrato de duas linhas (JSON entra, JSON sai).
   Existe para não deixar ninguém pendurado; não é o caminho recomendado.
-- **LLM** (`llm/openai_compat.py`) — um só cliente serve OpenAI, Groq, DeepSeek,
+- **LLM** (`llm/openai_compat.py`): um só cliente serve OpenAI, Groq, DeepSeek,
   OpenRouter, Ollama ou vLLM. Muda a `base_url`.
 
 ## 9. API (`api/app.py`)
@@ -218,7 +218,7 @@ Três coisas acontecem com isto:
 **Porque não fine-tuning:** ajustar pesos exige dados, dinheiro e um ciclo de
 semanas; e para mudar o tom de um cliente era preciso treinar outro modelo. Com
 playbook, mudar a empresa é editar um ficheiro. Fine-tuning só se justifica com
-volume e um tom muito específico — e mesmo aí o playbook continua a ser a camada
+volume e um tom muito específico, e mesmo aí o playbook continua a ser a camada
 que explica o que o modelo faz.
 
 ## 11. Autonomia (`autonomy`)
@@ -255,8 +255,8 @@ cliente que quer aprovar tudo e o que quer o agente solto.
 
 Se estiveres a avaliar o projecto em cinco minutos, esta é a ordem:
 
-1. `models.py` — o vocabulário.
-2. `cadence.py` — 90 linhas, a regra do negócio.
-3. `policy.py` — as travas, cada uma com o seu teste.
-4. `engine.py` — o fluxo completo num ficheiro.
-5. `tests/` — o que se considera comportamento correcto.
+1. `models.py`: o vocabulário.
+2. `cadence.py`: 90 linhas, a regra do negócio.
+3. `policy.py`: as travas, cada uma com o seu teste.
+4. `engine.py`: o fluxo completo num ficheiro.
+5. `tests/`: o que se considera comportamento correcto.

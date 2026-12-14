@@ -15,7 +15,7 @@ Na raiz do projecto:
 Não é preciso abrir terminal nem saber comandos. O resto deste documento é o
 equivalente em linha de comando, para Linux/macOS ou para quem preferir.
 
-## Nível 1 — Ensaio offline (sem credenciais, sem enviar nada)
+## Nível 1: Ensaio offline (sem credenciais, sem enviar nada)
 
 ```bash
 # 1. criar um cliente de ensaio com 6 clientes e compras em datas reais
@@ -61,7 +61,7 @@ aprovação.
 python -c "import sqlite3; c=sqlite3.connect('data/sandbox.sqlite'); print('rascunhos', c.execute('select count(*) from drafts').fetchone()[0], '| envios', c.execute('select count(*) from sends').fetchone()[0], '| eventos', c.execute('select count(*) from events').fetchone()[0])"
 ```
 
-## Nível 2 — Editor e envio, no mesmo ensaio
+## Nível 2: Editor e envio, no mesmo ensaio
 
 ```bash
 AGENTDESK_EDITOR_TOKEN=teste123 python -m agentdesk serve --config sandbox/tenant.yaml --port 8000
@@ -83,7 +83,7 @@ curl -s -X POST localhost:8000/drafts/<id>/send
 Depois de enviar, `sandbox/clientes.notas.md` tem a nota que iria para o CRM, e a
 tabela `sends` tem uma linha. O canal é `echo`: nada saiu para nenhum telefone.
 
-## Nível 3 — Ao vivo (precisa das credenciais do cliente)
+## Nível 3: Ao vivo (precisa das credenciais do cliente)
 
 Isto é o que o sandbox **não** prova. Três testes, por esta ordem:
 

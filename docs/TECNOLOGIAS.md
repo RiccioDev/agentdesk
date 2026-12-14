@@ -16,7 +16,7 @@ Nada de escolher tecnologia por moda.
 | empacotamento e dependências | **TOML** | `pyproject.toml` |
 | interface visual (v0.2) | **HTML + CSS + JS** | ainda não existe |
 
-## Python — o programa
+## Python: o programa
 
 **Onde:** `config.py`, `cadence.py`, `policy.py`, `style.py`, `engine.py`,
 `store.py`, adaptadores, `api/`, `cli.py`, `tests/`.
@@ -44,7 +44,7 @@ Nada de escolher tecnologia por moda.
 | Java / C# | Peso de infraestrutura desproporcionado para um serviço que faz 40 mensagens por dia. |
 | PHP | Bom para CRMs prontos, fraco para um motor de regras testável. |
 
-## YAML — as regras de cada empresa
+## YAML: as regras de cada empresa
 
 **Onde:** `examples/tenant.example.yaml`, `examples/tenants/*.yaml`.
 
@@ -64,7 +64,7 @@ Nada de escolher tecnologia por moda.
 (`${WHATSAPP_TOKEN}`), porque o repositório é público e um ficheiro versionado
 com chave é um incidente, não um descuido.
 
-## SQL (SQLite) — os dados
+## SQL (SQLite): os dados
 
 **Onde:** `store.py`, tabelas `drafts`, `sends`, `events`.
 
@@ -80,19 +80,19 @@ com chave é um incidente, não um descuido.
 **Porque SQLite e não PostgreSQL:** um cliente faz dezenas de mensagens por dia.
 Postgres seria mais um serviço para instalar, monitorizar e pagar. Quando houver
 muitos clientes num só servidor, a interface `Store` permite trocar sem tocar no
-motor — é por isso que ela existe.
+motor: é por isso que ela existe.
 
-## HTTP + JSON / JSON-RPC — as integrações
+## HTTP + JSON / JSON-RPC: as integrações
 
 **Onde:** `channels/whatsapp_cloud.py` (REST da Meta), `crm/odoo.py` (JSON-RPC do
 Odoo), `llm/openai_compat.py` (REST compatível com OpenAI).
 
 **Porque:** são os protocolos que os fornecedores realmente expõem. Não se inventa
 um protocolo quando o CRM e a Meta já têm um. O JSON-RPC do Odoo é antigo, mas é
-a API oficial — melhor do que automatizar o browser, que quebra quando o ecrã
+a API oficial: melhor do que automatizar o browser, que quebra quando o ecrã
 muda (foi exactamente o problema do sistema original).
 
-## Markdown — a documentação
+## Markdown: a documentação
 
 **Onde:** `README.md`, `docs/ARCHITECTURE.md`, `docs/adr/*`, `docs/OPERACAO.md`.
 
@@ -100,17 +100,17 @@ muda (foi exactamente o problema do sistema original).
 ferramenta. A documentação faz parte da entrega: um produto sem `docs/` é um
 script que só o autor sabe correr.
 
-## TOML — o empacotamento
+## TOML: o empacotamento
 
 **Onde:** `pyproject.toml`.
 
 **Porque:** é o padrão actual do Python (`pip install -e .`, `uv`, `ruff`,
 `pytest`). Uma dependência mal declarada aparece aqui, não em tempo de execução.
 
-## HTML, CSS e JavaScript — ainda não
+## HTML, CSS e JavaScript: ainda não
 
 A v1 não tem interface: a aprovação é API e CLI. Quando houver painel (v0.2),
-será **HTML + CSS + JS simples servido pelo mesmo FastAPI** — sem framework de
+será **HTML + CSS + JS simples servido pelo mesmo FastAPI**: sem framework de
 frontend até haver razão para ele. Evitar React agora seria trocar um problema
 real (falta de painel) por dois (painel + build de frontend).
 

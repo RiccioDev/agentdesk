@@ -1,4 +1,4 @@
-# ADR 009 — O cliente edita um subconjunto, nunca o YAML
+# ADR 009: O cliente edita um subconjunto, nunca o YAML
 
 **Data:** 2026-12-14
 **Estado:** aceite
@@ -35,7 +35,7 @@ Três propriedades que se mantêm por construção:
 - O serviço fica vendável em dois níveis: configuração inicial (técnico) e
   autosserviço limitado (cliente). O que está fora da página é mudança paga.
 - Sem login de utilizadores na v1: um token por instalação. Quando houver mais de
-  uma pessoa, entra autenticação — não antes.
+  uma pessoa, entra autenticação: não antes.
 - Custo aceite: 17 campos, dois ficheiros por tenant e uma página para manter.
   É pouco para o que resolve, e o mecanismo (overrides validados) serve tanto para
   a página como para uma futura edição por linguagem natural.
