@@ -1,0 +1,36 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Estado local do agente
+*.sqlite
+*.sqlite3
+*.db
+data/
+logs/
+caches/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dados de clientes nunca entram no repositorio
+*.xlsx
+*.csv
+rascunhos/
+exports/
