@@ -11,7 +11,7 @@ import sys
 from datetime import UTC, date, datetime, timedelta
 
 from .channels.base import EchoChannel
-from .config import ConfigError, load_config, parse_config
+from .config import ConfigError, load_tenant, overrides_path_for, parse_config
 from .crm.memory import InMemoryCRM
 from .engine import Engine
 from .llm.fake import FakeProvider
@@ -202,7 +202,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     """Uma volta completa: planear, escrever e (se auto) enviar."""
     from .factory import build_engine
 
-    config = load_config(args.config)
+    config = load_tenant(args.config)
     engine = build_engine(config)
     resultados = engine.run(limit=args.limite)
 
@@ -222,9 +222,14 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def cmd_validate(args: argparse.Namespace) -> int:
     """Diz se o YAML esta correcto, sem precisar de CRM, canal ou rede."""
-    config = load_config(args.config)
+    config = load_tenant(args.config)
     b = config.business
     print(f"configuracao valida: {args.config}")
+    over = overrides_path_for(args.config)
+    if over.exists():
+        print(f"  alteracoes  : {over.name} (editor do cliente) aplicadas por cima da base")
+    else:
+        print("  alteracoes  : nenhuma (a correr a configuracao base)")
     print(f"  tenant      : {config.tenant_id} ({config.tenant_name})")
     print(
         f"  horario     : {b.timezone} | {b.quiet_hours[0]}h as {b.quiet_hours[1]}h"
@@ -251,7 +256,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
 def cmd_plan(args: argparse.Namespace) -> int:
     from .factory import build_engine
 
-    config = load_config(args.config)
+    config = load_tenant(args.config)
     engine = build_engine(config)
     plano = engine.plan()
     print(f"tenant: {config.tenant_id} ({config.tenant_name})")
@@ -266,7 +271,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 
 def cmd_lint(args: argparse.Namespace) -> int:
-    config = load_config(args.config)
+    config = load_tenant(args.config)
     texto = open(args.ficheiro, encoding="utf-8").read()
     bolhas = [b.strip() for b in texto.split("\n---\n") if b.strip()]
     problemas = lint(
@@ -289,14 +294,17 @@ def cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
     from .api.app import create_app
+    from .api.editor import editor_token_from_env
     from .factory import build_engine
 
-    config = load_config(args.config)
+    config = load_tenant(args.config)
     engine = build_engine(config)
     app = create_app(
         engine,
         verify_token=os.environ.get("WHATSAPP_VERIFY_TOKEN", ""),
         app_secret=os.environ.get("WHATSAPP_APP_SECRET", ""),
+        editor_config_path=args.config,
+        editor_token=editor_token_from_env(),
     )
     uvicorn.run(app, host=args.host, port=args.port)
     return 0

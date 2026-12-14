@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração do agente</title>
+<style>
+  :root {
+    --fg: #16181d;
+    --muted: #626b7a;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #dfe3ea;
+    --accent: #1f6feb;
+    --ok: #1a7f4b;
+    --erro: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg); background: var(--bg);
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: 21px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 13.5px; }
+  .aviso {
+    margin: 16px 0 22px; padding: 12px 14px; border-radius: 10px;
+    background: #eef4ff; border: 1px solid #cfe0ff; color: #14386b; font-size: 13.5px;
+  }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 18px 6px; margin-bottom: 16px;
+  }
+  section h2 { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  .campo { display: grid; grid-template-columns: 1fr 260px; gap: 6px 18px; padding: 10px 0; border-top: 1px solid #eef1f5; }
+  .campo:first-of-type { border-top: 0; }
+  .campo label { font-weight: 600; }
+  .campo .ajuda { color: var(--muted); font-size: 12.5px; grid-column: 1; }
+  .controle { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; color: inherit; background: #fff;
+  }
+  textarea { min-height: 76px; resize: vertical; font-size: 13.5px; }
+  .dupla { display: flex; gap: 8px; align-items: center; }
+  .dupla span { color: var(--muted); }
+  .acoes { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center;
+           background: linear-gradient(transparent, var(--bg) 40%); padding: 16px 0 4px; }
+  button { font: inherit; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border);
+           background: #fff; cursor: pointer; }
+  button.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.ligacao { border: 0; background: none; color: var(--muted); text-decoration: underline; }
+  .resultado { margin-top: 14px; font-size: 13.5px; }
+  .resultado .ok { color: var(--ok); font-weight: 600; }
+  .resultado .erro { color: var(--erro); font-weight: 600; }
+  pre { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+        overflow: auto; font-size: 12.5px; }
+  .diff { list-style: none; padding: 0; margin: 10px 0 0; font-size: 13px; }
+  .diff li { padding: 6px 0; border-top: 1px solid #eef1f5; }
+  .diff code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
+  .token { display: flex; gap: 8px; margin-top: 10px; }
+  @media (max-width: 620px) {
+    .campo { grid-template-columns: 1fr; }
+    .controle { grid-column: 1; grid-row: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="titulo">Configuração do agente</h1>
+    <div class="sub" id="subtitulo">a carregar…</div>
+  </header>
+
+  <div class="aviso">
+    Só os campos abaixo podem ser alterados por aqui. O resto (integração com o CRM,
+    canal de envio, valores por omissão) fica com o responsável técnico.
+    Tudo o que gravares é validado antes de entrar em vigor.
+  </div>
+
+  <div id="formulario"></div>
+
+  <div class="acoes">
+    <button class="principal" id="gravar" disabled>Gravar alterações</button>
+    <button id="prever">Pré-visualizar efeito</button>
+    <button class="ligacao" id="repor">Desfazer alterações do cliente</button>
+  </div>
+
+  <div class="resultado" id="resultado"></div>
+  <div id="detalhe"></div>
+
+  <div id="caixa-token" style="display:none">
+    <div class="token">
+      <input type="text" id="token" placeholder="Token do editor">
+      <button id="guardar-token">Usar</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const estado = { campos: [], valores: {}, original: {}, summary: null };
+
+function el(tag, attrs = {}, filhos = []) {
+  const no = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") no.className = v;
+    else if (k === "text") no.textContent = v;
+    else no.setAttribute(k, v);
+  }
+  for (const filho of [].concat(filhos)) no.appendChild(filho);
+  return no;
+}
+
+function token() { return sessionStorage.getItem("editor_token") || ""; }
+
+async function pedir(url, opcoes = {}) {
+  const cabecalhos = Object.assign({ "Content-Type": "application/json" }, opcoes.headers || {});
+  if (token()) cabecalhos["X-Editor-Token"] = token();
+  const resposta = await fetch(url, Object.assign({}, opcoes, { headers: cabecalhos }));
+  if (resposta.status === 401) {
+    document.getElementById("caixa-token").style.display = "block";
+    throw new Error("Precisa do token do editor.");
+  }
+  const corpo = await resposta.json();
+  if (!resposta.ok) throw new Error(corpo.detail || "Erro no servidor");
+  return corpo;
+}
+
+function controle(campo) {
+  const v = campo.value;
+  if (campo.kind === "time_range") {
+    const inicio = el("input", { type: "number", min: 0, max: 24, value: (v || [8, 18])[0] });
+    const fim = el("input", { type: "number", min: 0, max: 24, value: (v || [8, 18])[1] });
+    const caixa = el("div", { class: "dupla" }, [inicio, el("span", { text: "às" }), fim]);
+    caixa.dataset.path = campo.path;
+    caixa.dataset.kind = "time_range";
+    inicio.addEventListener("input", () => registar(campo.path, [Number(inicio.value), Number(fim.value)]));
+    fim.addEventListener("input", () => registar(campo.path, [Number(inicio.value), Number(fim.value)]));
+    return caixa;
+  }
+  if (campo.kind === "choice") {
+    const select = el("select", {});
+    for (const opcao of campo.choices) {
+      select.appendChild(el("option", { value: opcao, text: opcao, selected: opcao === v ? "selected" : null }));
+    }
+    select.addEventListener("change", () => registar(campo.path, select.value));
+    return select;
+  }
+  if (campo.kind === "int") {
+    const input = el("input", { type: "number", value: v ?? 0 });
+    if (campo.minimum !== null) input.min = campo.minimum;
+    if (campo.maximum !== null) input.max = campo.maximum;
+    input.addEventListener("input", () => registar(campo.path, Number(input.value)));
+    return input;
+  }
+  if (campo.kind === "text_list" || campo.kind === "multiline") {
+    const texto = Array.isArray(v) ? v.join("\n") : (v || "");
+    const area = el("textarea", {});
+    area.value = texto;
+    area.addEventListener("input", () => {
+      if (campo.kind === "text_list") registar(campo.path, area.value.split("\n").filter(l => l.trim()));
+      else registar(campo.path, area.value);
+    });
+    return area;
+  }
+  const input = el("input", { type: "text", value: v ?? "" });
+  input.addEventListener("input", () => registar(campo.path, input.value));
+  return input;
+}
+
+function registar(caminho, valor) {
+  estado.valores[caminho] = valor;
+  document.getElementById("gravar").disabled = Object.keys(alteracoes()).length === 0;
+}
+
+function alteracoes() {
+  const saida = {};
+  for (const [caminho, valor] of Object.entries(estado.valores)) {
+    if (JSON.stringify(valor) !== JSON.stringify(estado.original[caminho])) saida[caminho] = valor;
+  }
+  return saida;
+}
+
+function desenhar(dados) {
+  estado.campos = dados.fields;
+  estado.summary = dados.summary;
+  estado.valores = {};
+  estado.original = {};
+  for (const campo of dados.fields) {
+    estado.original[campo.path] = campo.value;
+    estado.valores[campo.path] = campo.value;
+  }
+
+  document.getElementById("titulo").textContent = dados.summary.name || dados.summary.tenant;
+  document.getElementById("subtitulo").textContent =
+    `Fuso ${dados.summary.timezone} · ${dados.summary.mode === "auto" ? "o agente envia sozinho" : "mensagens aprovadas por uma pessoa"} · ${dados.summary.rules.length} momentos configurados`;
+
+  const grupos = new Map();
+  for (const campo of dados.fields) {
+    if (!grupos.has(campo.group)) grupos.set(campo.group, []);
+    grupos.get(campo.group).push(campo);
+  }
+
+  const alvo = document.getElementById("formulario");
+  alvo.textContent = "";
+  for (const [grupo, campos] of grupos) {
+    const secao = el("section", {}, [el("h2", { text: grupo })]);
+    for (const campo of campos) {
+      const rotulo = el("label", { text: campo.label, for: campo.path });
+      const ajuda = el("div", { class: "ajuda", text: campo.help || "" });
+      const caixa = el("div", { class: "controle" }, [controle(campo)]);
+      secao.appendChild(el("div", { class: "campo" }, [rotulo, caixa, ajuda]));
+    }
+    alvo.appendChild(secao);
+  }
+
+  const detalhe = document.getElementById("detalhe");
+  detalhe.textContent = "";
+  if (dados.changed.length) {
+    detalhe.appendChild(el("h2", { text: "O que o cliente já mudou", style: "font-size:14px;margin-top:26px" }));
+    const lista = el("ul", { class: "diff" });
+    for (const mudanca of dados.changed) {
+      lista.appendChild(el("li", {}, [
+        el("code", { text: mudanca.path }), document.createTextNode(" "),
+        el("span", { text: JSON.stringify(mudanca.from) }), document.createTextNode(" → "),
+        el("strong", { text: JSON.stringify(mudanca.to) })
+      ]));
+    }
+    detalhe.appendChild(lista);
+    detalhe.appendChild(el("div", { class: "sub", text: `Guardado em ${dados.overrides_file}. Apagar esse ficheiro repõe a configuração original.` }));
+  }
+}
+
+async function carregar() {
+  try {
+    desenhar(await pedir("/api/config"));
+  } catch (erro) {
+    document.getElementById("subtitulo").textContent = erro.message;
+  }
+}
+
+document.getElementById("gravar").addEventListener("click", async () => {
+  const resultado = document.getElementById("resultado");
+  resultado.textContent = "a gravar…";
+  try {
+    const dados = await pedir("/api/config", { method: "PUT", body: JSON.stringify({ edits: alteracoes() }) });
+    resultado.innerHTML = '<span class="ok">Gravado.</span> As alterações estão em vigor.';
+    desenhar(Object.assign(dados, { fields: estado.campos, editable_paths: [] }));
+  } catch (erro) {
+    resultado.innerHTML = `<span class="erro">Recusado:</span> ${erro.message}`;
+  }
+});
+
+document.getElementById("prever").addEventListener("click", async () => {
+  const resultado = document.getElementById("resultado");
+  resultado.textContent = "a calcular…";
+  try {
+    const dados = await pedir("/api/preview", { method: "POST" });
+    if (!dados.ok) {
+      resultado.innerHTML = `<span class="erro">Não foi possível pré-visualizar:</span> ${dados.error}`;
+      return;
+    }
+    const tipos = Object.entries(dados.by_kind).map(([k, n]) => `${k}: ${n}`).join(" · ") || "nenhum";
+    resultado.innerHTML = `<span class="ok">${dados.due} mensagens</span> seriam escritas hoje, se nada mudasse. Por momento: ${tipos}.`;
+  } catch (erro) {
+    resultado.innerHTML = `<span class="erro">Erro:</span> ${erro.message}`;
+  }
+});
+
+document.getElementById("repor").addEventListener("click", async () => {
+  if (!confirm("Desfazer todas as alterações feitas pelo cliente?")) return;
+  const resultado = document.getElementById("resultado");
+  try {
+    await pedir("/api/config/reset", { method: "POST" });
+    resultado.innerHTML = '<span class="ok">Alterações desfeitas.</span> A configuração original está de volta.';
+    await carregar();
+  } catch (erro) {
+    resultado.innerHTML = `<span class="erro">Erro:</span> ${erro.message}`;
+  }
+});
+
+document.getElementById("guardar-token").addEventListener("click", () => {
+  sessionStorage.setItem("editor_token", document.getElementById("token").value.trim());
+  document.getElementById("caixa-token").style.display = "none";
+  carregar();
+});
+
+carregar();
+</script>
+</body>
+</html>

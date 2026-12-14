@@ -335,13 +335,9 @@ def parse_config(data: dict[str, Any]) -> Config:
     )
 
 
-def load_config(path: str | Path) -> Config:
-    """Le o YAML, expande ${VAR} e valida. Falha cedo, com mensagem util."""
-    p = Path(path)
-    if not p.exists():
-        raise ConfigError(f"configuracao nao encontrada: {p}")
+def _read_yaml(p: Path) -> dict[str, Any]:
     try:
-        raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError as exc:
         marca = getattr(exc, "problem_mark", None)
         onde = f" (linha {marca.line + 1}, coluna {marca.column + 1})" if marca else ""
@@ -352,4 +348,36 @@ def load_config(path: str | Path) -> Config:
         elif "mapping values" in problema:
             dica = " Valor com dois pontos tem de ir entre aspas."
         raise ConfigError(f"YAML invalido em {p}{onde}: {problema}.{dica}") from exc
-    return parse_config(_expand(raw))
+
+
+def overrides_path_for(path: str | Path) -> Path:
+    """As alteracoes do cliente vivem ao lado da base: tenant.overrides.yaml."""
+    p = Path(path)
+    return p.with_name(f"{p.stem}.overrides.yaml")
+
+
+def load_config(path: str | Path) -> Config:
+    """Le o YAML, expande ${VAR} e valida. Falha cedo, com mensagem util."""
+    p = Path(path)
+    if not p.exists():
+        raise ConfigError(f"configuracao nao encontrada: {p}")
+    return parse_config(_expand(_read_yaml(p)))
+
+
+def load_tenant(path: str | Path) -> Config:
+    """Base + alteracoes do cliente. O que o cliente editou ganha.
+
+    A base fica intacta (com os comentarios que explicam as regras); as
+    alteracoes do cliente ficam num ficheiro separado, para se ver o que foi
+    ele, comparar e desfazer.
+    """
+    from .editable import merge_overrides
+
+    p = Path(path)
+    if not p.exists():
+        raise ConfigError(f"configuracao nao encontrada: {p}")
+    base = _read_yaml(p)
+    over = overrides_path_for(p)
+    if over.exists():
+        base = merge_overrides(base, _read_yaml(over))
+    return parse_config(_expand(base))

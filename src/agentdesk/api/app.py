@@ -17,9 +17,19 @@ from ..models import DraftStatus
 
 
 def create_app(
-    engine: Engine, *, verify_token: str = "", app_secret: str = ""
+    engine: Engine,
+    *,
+    verify_token: str = "",
+    app_secret: str = "",
+    editor_config_path: str | None = None,
+    editor_token: str = "",
 ) -> FastAPI:
     app = FastAPI(title="agentdesk", version="0.1.0")
+
+    if editor_config_path:
+        from .editor import create_editor_router
+
+        app.include_router(create_editor_router(editor_config_path, token=editor_token))
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
